@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>空间造物局 · 前端设计预览</title>
+<style>
+  :root{
+    --bg:#F4F2EC; --bg-deep:#EDEAE1; --surface:#FBFAF6; --white:#FFFFFF;
+    --ink:#24261F; --soft:#5E6157; --faint:#92958A;
+    --line:#E1DCD0; --line-strong:#CFC9BA;
+    --accent:#5C7F65; --deep:#3F5D48; --accent-soft:#E6EDE4; --accent-wash:#F0F4EE;
+    --warn:#B06A3F; --warn-soft:#F6E9DE; --danger:#A94F42;
+    --room:#FCFAF4; --wall:#2C2E26;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#E9E5DA;color:var(--ink);
+    font-family:"HarmonyOS Sans SC","Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  body{padding:56px 48px 64px}
+  .board-head{max-width:1320px;margin:0 auto 38px;display:flex;align-items:flex-end;justify-content:space-between;gap:40px}
+  .eyebrow{font-size:11px;letter-spacing:3px;color:var(--soft);text-transform:uppercase}
+  .board-title{font-size:38px;line-height:1.24;font-weight:500;letter-spacing:.2px;margin:14px 0 0}
+  .board-title em{font-style:normal;color:var(--deep)}
+  .board-sub{margin-top:12px;font-size:14px;line-height:1.7;color:var(--soft);max-width:540px}
+  .tags{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;padding-bottom:6px}
+  .tag{font-size:11px;letter-spacing:.4px;color:var(--soft);border:1px solid var(--line-strong);
+    background:rgba(255,255,255,.45);padding:6px 12px;border-radius:999px;white-space:nowrap}
+  .frames{display:flex;gap:40px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+  .frame-wrap{display:flex;flex-direction:column;gap:16px}
+  .frame-label{display:flex;align-items:baseline;gap:10px;padding-left:8px}
+  .frame-label b{font-size:12px;font-weight:600;letter-spacing:.8px;color:var(--ink)}
+  .frame-label span{font-size:11px;color:var(--faint);letter-spacing:.4px}
+  .phone{width:390px;height:844px;border-radius:46px;background:var(--bg);
+    border:1px solid #D8D2C4;box-shadow:0 30px 70px rgba(36,38,31,.14), 0 2px 0 rgba(255,255,255,.7) inset;
+    overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .statusbar{height:44px;flex:0 0 44px;display:flex;align-items:flex-end;justify-content:space-between;
+    padding:0 26px 6px;font-size:12px;font-weight:600;color:var(--ink)}
+  .status-right{display:flex;align-items:center;gap:5px}
+  .sig{display:flex;align-items:flex-end;gap:2px;height:10px}
+  .sig i{display:block;width:2.5px;background:var(--ink);border-radius:1px}
+  .sig i:nth-child(1){height:4px}.sig i:nth-child(2){height:6px}.sig i:nth-child(3){height:8px}.sig i:nth-child(4){height:10px}
+  .battery{width:20px;height:10px;border:1px solid var(--ink);border-radius:3px;position:relative;margin-left:3px}
+  .battery:after{content:"";position:absolute;inset:2px;background:var(--ink);border-radius:1px;width:11px}
+  .screen{flex:1;display:flex;flex-direction:column;padding:10px 24px 0;overflow:hidden;position:relative}
+
+  /* shared */
+  .brandrow{display:flex;align-items:center;gap:10px}
+  .logobox{width:34px;height:34px;border-radius:12px;background:var(--surface);border:1px solid var(--line);
+    display:grid;place-items:center}
+  .brandname{font-size:12px;font-weight:600;letter-spacing:1.6px}
+  .version{margin-left:auto;font-size:10px;letter-spacing:1.2px;color:var(--faint)}
+  .hero{font-size:34px;line-height:1.3;font-weight:500;margin:30px 0 0;letter-spacing:.2px}
+  .lede{font-size:14px;line-height:1.65;color:var(--soft);margin:12px 0 0}
+  .statrow{display:flex;gap:8px;align-items:center;margin-top:16px;font-size:12px;color:var(--soft)}
+  .dot{width:3px;height:3px;border-radius:50%;background:var(--faint);display:inline-block}
+  .cta{margin-top:24px;height:58px;border-radius:22px;background:var(--ink);color:var(--surface);
+    display:flex;align-items:center;padding:0 22px;gap:10px;font-size:14px;font-weight:500;letter-spacing:.4px;
+    box-shadow:0 14px 26px rgba(36,38,31,.14)}
+  .cta .arrow{margin-left:auto;font-size:18px;opacity:.9}
+  .sectionrow{display:flex;align-items:center;justify-content:space-between;margin:30px 0 14px}
+  .sectionrow h3{font-size:18px;font-weight:500;margin:0}
+  .sectionrow span{font-size:12px;color:var(--faint)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .plancard{background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;
+    box-shadow:0 10px 24px rgba(36,38,31,.05)}
+  .plancard .preview{height:108px;background:var(--bg-deep);position:relative;overflow:hidden}
+  .plancard .preview .timebadge{position:absolute;left:10px;bottom:10px;background:#F2ECE9;border-radius:999px;
+    font-size:9px;color:var(--soft);padding:3px 7px}
+  .plancard .body{padding:11px 12px 13px}
+  .plancard .name{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .plancard .meta{display:flex;gap:5px;align-items:center;font-size:9.5px;color:var(--soft);margin-top:5px}
+  .plancard .meta .warn{color:var(--warn);display:flex;align-items:center;gap:3px}
+  .emptycard{background:var(--surface);border:1px dashed var(--line-strong);border-radius:22px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--faint);
+    font-size:11px;min-height:172px}
+  .emptycard .plus{width:34px;height:34px;border-radius:50%;border:1px solid var(--line-strong);display:grid;place-items:center;font-size:16px;color:var(--soft)}
+  .footer{margin-top:auto;padding:22px 0 16px;text-align:center}
+  .footer .a{font-size:9px;letter-spacing:2.6px;color:var(--faint)}
+  .footer .b{font-size:9px;letter-spacing:.6px;color:var(--faint);margin-top:4px}
+
+  /* template */
+  .navrow{display:flex;align-items:center;gap:12px;padding-top:4px}
+  .roundbtn{width:40px;height:40px;border-radius:50%;background:var(--surface);border:1px solid var(--line);
+    display:grid;place-items:center;color:var(--ink)}
+  .navtitle{flex:1;text-align:center;font-size:14px;font-weight:500;letter-spacing:.6px}
+  .step{width:40px;text-align:right;font-size:10px;letter-spacing:1.2px;color:var(--faint)}
+  .tpl-title{font-size:28px;font-weight:500;margin:22px 0 0;line-height:1.3}
+  .tpl-copy{font-size:13px;line-height:1.7;color:var(--soft);margin:8px 0 0}
+  .tplcards{display:flex;flex-direction:column;gap:14px;margin-top:20px}
+  .tplcard{background:var(--surface);border:1px solid var(--line);border-radius:28px;overflow:hidden;
+    box-shadow:0 10px 24px rgba(36,38,31,.05)}
+  .tplcard.active{border:2px solid var(--accent);box-shadow:0 18px 34px rgba(92,127,101,.16)}
+  .tplcard .art{height:158px;background:var(--bg-deep);position:relative;overflow:hidden}
+  .tplcard .dim{position:absolute;z-index:2;right:12px;bottom:12px;background:#F2ECE9;border-radius:999px;
+    font-size:9px;letter-spacing:.6px;color:var(--soft);padding:4px 8px}
+  .tplcard .check{position:absolute;z-index:2;right:12px;top:12px;width:30px;height:30px;border-radius:50%;
+    background:var(--accent);display:grid;place-items:center;box-shadow:0 6px 14px rgba(92,127,101,.28)}
+  .tplcard .info{display:flex;align-items:flex-start;gap:10px;padding:14px 16px 16px}
+  .tplcard .info h4{margin:0;font-size:18px;font-weight:500}
+  .tplcard .info p{margin:4px 0 0;font-size:12px;color:var(--soft)}
+  .choose{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:12px;color:var(--soft);
+    background:var(--bg);border-radius:999px;padding:6px 10px;white-space:nowrap}
+  .tplcard.active .choose{background:var(--accent-soft);color:var(--deep)}
+  .footerbar{margin-top:auto;border-top:1px solid var(--line);background:var(--bg);
+    padding:12px 0 16px;display:flex;align-items:center;gap:12px}
+  .footerbar .lab{font-size:10px;letter-spacing:1px;color:var(--faint)}
+  .footerbar .val{font-size:14px;margin-top:3px}
+  .startbtn{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--deep);color:var(--surface);
+    border-radius:999px;padding:13px 18px;font-size:14px;font-weight:500;letter-spacing:.3px}
+  .startbtn svg{width:16px;height:16px;stroke:var(--surface)}
+
+  /* editor */
+  .edhead{display:flex;align-items:center;gap:12px;padding:4px 0 10px}
+  .edtitle{flex:1;min-width:0}
+  .edtitle .t{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .edtitle .s{display:flex;gap:5px;align-items:center;font-size:10px;color:var(--faint);margin-top:3px}
+  .edtitle .unsaved{color:var(--warn);display:flex;align-items:center;gap:3px}
+  .savebtn{display:flex;align-items:center;gap:6px;background:var(--ink);color:var(--surface);
+    border-radius:999px;padding:10px 16px;font-size:12px;font-weight:500}
+  .savebtn svg{width:15px;height:15px;stroke:var(--surface)}
+  .canvas-wrap{flex:1;min-height:0;padding:0 16px;display:flex;flex-direction:column}
+  .canvas-card{position:relative;flex:1;min-height:0;background:var(--surface);border:1px solid var(--line);
+    border-radius:28px;overflow:hidden}
+  .canvas-card .plan{position:absolute;inset:0;z-index:1}
+  .conflict{position:absolute;z-index:3;left:12px;top:12px;display:flex;align-items:center;gap:7px;background:var(--warn-soft);
+    border:1px solid #EBD3C2;border-radius:999px;padding:7px 11px;font-size:11px;color:var(--warn)}
+  .conflict .bang{width:16px;height:16px;border-radius:50%;background:var(--warn);color:#fff;font-size:10px;
+    font-weight:700;display:grid;place-items:center}
+  .conflict em{font-style:normal;font-size:9px;opacity:.75}
+  .history{position:absolute;z-index:3;right:12px;top:12px;display:flex;align-items:center;background:rgba(251,250,246,.94);
+    border:1px solid var(--line);border-radius:999px;padding:2px}
+  .history div{width:34px;height:34px;display:grid;place-items:center}
+  .history div+div{border-left:1px solid var(--line)}
+  .history svg{width:17px;height:17px;stroke:var(--ink)}
+  .history .disabled svg{stroke:var(--faint);opacity:.45}
+  .hint{height:26px;display:flex;align-items:center;gap:6px;font-size:9.5px;color:var(--faint);padding:0 6px}
+  .hint .seldot{width:5px;height:5px;border-radius:50%;background:var(--accent)}
+  .bottom{padding:0 24px 12px}
+  .toolbar{height:52px;margin:0 auto 10px;width:max-content;display:flex;align-items:center;gap:2px;
+    background:var(--white);border:1px solid var(--line);border-radius:999px;padding:4px 5px;
+    box-shadow:0 14px 28px rgba(36,38,31,.10)}
+  .tool{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;position:relative}
+  .tool svg{width:18px;height:18px;stroke:var(--ink)}
+  .tool.danger svg{stroke:var(--danger)}
+  .zoom{width:46px;text-align:center;font-size:11px;letter-spacing:.3px}
+  .divider{width:1px;height:20px;background:var(--line);margin:0 4px}
+  .palette-label{display:flex;justify-content:space-between;font-size:9px;color:var(--faint);letter-spacing:1px;
+    padding:0 4px;margin-bottom:8px}
+  .chips{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+  .chip{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 2px 7px;
+    display:flex;flex-direction:column;align-items:center;gap:2px}
+  .chip svg{width:32px;height:32px}
+  .chip span{font-size:9px;color:var(--soft)}
+
+  .note{margin:32px auto 0;max-width:1320px;font-size:11px;color:#7B7E73;line-height:1.8;letter-spacing:.2px}
+  .note b{color:var(--soft);font-weight:600}
+</style>
+</head>
+<body>
+<header class="board-head">
+  <div>
+    <div class="eyebrow">Space Studio · Front-end Design</div>
+    <h1 class="board-title">把空间，<em>变成你想要的样子。</em></h1>
+    <p class="board-sub">空间造物局的前端视觉与动效设计。暖纸色底、单一鼠尾草绿点缀，克制的线性图形与短促的物理动效，让每次摆放都有回应，却不打扰注意。</p>
+  </div>
+  <div class="tags">
+    <span class="tag">ArkTS · ArkUI</span>
+    <span class="tag">HarmonyOS API 17</span>
+    <span class="tag">简约 · 轻动效</span>
+    <span class="tag">静态设计预览</span>
+  </div>
+</header>
+
+<main class="frames">
+  <!-- 01 HOME -->
+  <div class="frame-wrap">
+    <div class="frame-label"><b>01 方案首页</b><span>Home · 空态 / 列表 / 加载</span></div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><div class="status-right"><div class="sig"><i></i><i></i><i></i><i></i></div><div class="battery"></div></div></div>
+      <div class="screen">
+        <div class="brandrow">
+          <div class="logobox">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 5.5h16v13H4z" stroke="#24261F" stroke-width="1.6"/><rect x="7" y="8.5" width="5.5" height="4" fill="#5C7F65"/><rect x="14.5" y="8.5" width="3" height="7" fill="#24261F"/><path d="M7 15.5h5.5" stroke="#24261F" stroke-width="1.6"/></svg>
+          </div>
+          <div class="brandname">空间造物局</div>
+          <div class="version">V 1.0</div>
+        </div>
+        <h2 class="hero">把空间，<br>变成你想要的样子。</h2>
+        <p class="lede">选择底图，摆放心爱的物件，再把这一版布局好好保存下来。</p>
+        <div class="statrow"><span>3 份方案</span><span class="dot"></span><span>最近更新 · 2 小时前</span></div>
+        <div class="cta">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#FBFAF6" stroke-width="1.8" stroke-linecap="round"/></svg>
+          新建空间<span class="arrow">→</span>
+        </div>
+        <div class="sectionrow"><h3>你的方案</h3><span>3</span></div>
+        <div class="grid2">
+          <div class="plancard">
+            <div class="preview" data-plan='{"template":"dorm","items":[["bed",150,220,0],["desk",410,330,0],["chair",410,262,0],["plant",548,68,0]]}'></div>
+            <div class="body"><div class="name">周末阅读角</div><div class="meta"><span>宿舍</span><span>·</span><span>4 件</span></div></div>
+          </div>
+          <div class="plancard">
+            <div class="preview" data-plan='{"template":"booth","items":[["display",100,80,0],["display",300,80,0],["plant",350,238,0],["chair",150,210,0]]}'></div>
+            <div class="body"><div class="name">社团开放日</div><div class="meta"><span>社团展位</span><span>·</span><span>4 件</span></div></div>
+          </div>
+          <div class="plancard">
+            <div class="preview" data-plan='{"template":"dorm","items":[["bed",150,220,90],["cabinet",520,80,0],["desk",400,330,0],["plant",540,350,0]]}'></div>
+            <div class="body"><div class="name">宿舍改造 02</div><div class="meta"><span>宿舍</span><span>·</span><span>4 件</span></div></div>
+          </div>
+          <div class="emptycard"><div class="plus">＋</div><div>新建空间</div></div>
+        </div>
+        <div class="footer"><div class="a">SPACE STUDIO</div><div class="b">本地保存 · 离线可用</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 02 TEMPLATE -->
+  <div class="frame-wrap">
+    <div class="frame-label"><b>02 新建空间</b><span>Template · 选择底图</span></div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><div class="status-right"><div class="sig"><i></i><i></i><i></i><i></i></div><div class="battery"></div></div></div>
+      <div class="screen">
+        <div class="navrow">
+          <div class="roundbtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#24261F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="navtitle">新建空间</div>
+          <div class="step">1 / 2</div>
+        </div>
+        <h2 class="tpl-title">先选一张底图。</h2>
+        <p class="tpl-copy">空间尺寸与固定元素会决定布局的边界。<br>选好后就可以开始摆放物件。</p>
+        <div class="tplcards">
+          <div class="tplcard active">
+            <div class="art" data-plan='{"template":"dorm","items":[["bed",150,220,0],["desk",410,330,0],["chair",410,262,0],["plant",548,68,0],["cabinet",520,356,0]],"pad":18}'>
+              <div class="check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l5 5 9-11" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <div class="dim">600 × 400</div>
+            </div>
+            <div class="info">
+              <div><h4>宿舍</h4><p>床、书桌与收纳的日常尺度</p></div>
+              <div class="choose">已选择 <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="#3F5D48" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            </div>
+          </div>
+          <div class="tplcard">
+            <div class="art" data-plan='{"template":"booth","items":[["display",100,80,0],["display",300,80,0],["plant",350,238,0],["chair",150,210,0]],"pad":18}'>
+              <div class="dim">400 × 300</div>
+            </div>
+            <div class="info">
+              <div><h4>社团展位</h4><p>入口、展台与陈列的开放布局</p></div>
+              <div class="choose">选择 <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="#92958A" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            </div>
+          </div>
+        </div>
+        <div class="footerbar">
+          <div><div class="lab">当前底图</div><div class="val">宿舍</div></div>
+          <div class="startbtn">开始布置 <svg viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 03 EDITOR -->
+  <div class="frame-wrap">
+    <div class="frame-label"><b>03 空间编辑</b><span>Editor · 选中 / 冲突 / 工具栏</span></div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><div class="status-right"><div class="sig"><i></i><i></i><i></i><i></i></div><div class="battery"></div></div></div>
+      <div class="screen" style="padding-bottom:0">
+        <div class="edhead">
+          <div class="roundbtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#24261F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="edtitle"><div class="t">周末阅读角</div><div class="s"><span>宿舍</span><span>·</span><span>5 件</span><span class="unsaved"><i class="dot" style="background:#B06A3F"></i>未保存</span></div></div>
+          <div class="savebtn"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>保存</div>
+        </div>
+        <div class="canvas-wrap">
+          <div class="canvas-card">
+            <div class="plan" data-plan='{"template":"dorm","items":[["bed",150,220,0],["desk",410,330,0],["chair",410,262,0],["plant",545,365,0],["cabinet",575,380,0]],"selected":[0],"conflict":[3,4],"pad":28}'></div>
+            <div class="conflict"><div class="bang">!</div>1 处越界 · 1 对重叠<em>仍可保存</em></div>
+            <div class="history">
+              <div><svg viewBox="0 0 24 24" fill="none"><path d="M8.5 7.5L4 12l4.5 4.5M4.5 12H14a3 3 0 013 3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <div class="disabled"><svg viewBox="0 0 24 24" fill="none"><path d="M15.5 7.5L20 12l-4.5 4.5M19.5 12H10a3 3 0 00-3 3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            </div>
+          </div>
+          <div class="hint"><i class="seldot"></i><span>床 · 已选中</span><span>拖动调整位置</span></div>
+        </div>
+        <div class="bottom">
+          <div class="toolbar">
+            <div class="tool"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            <div class="zoom">100%</div>
+            <div class="tool"><svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            <div class="divider"></div>
+            <div class="tool"><svg viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 11-2.3-5.6" stroke-width="1.7" stroke-linecap="round"/><path d="M15.6 4.4l1.9 4.5-4.6.1" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="divider"></div>
+            <div class="tool danger"><svg viewBox="0 0 24 24" fill="none"><path d="M5 7h14M10 7V4.5h4V7M7.5 7l1 13h7l1-13M11 11v5.5M13 11v5.5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+          <div class="palette-label"><span>物件库</span><span>点击添加，自动选中</span></div>
+          <div class="chips" id="chips"></div>
+          <div style="height:12px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<p class="note"><b>说明：</b>以上为前端视觉设计预览（HTML 静态示意图），用于展示配色、版式、图形与动效结构；实际界面由 <b>ArkTS / ArkUI</b> 实现于 <code>entry/src/main/ets</code>，并已通过 DevEco MCP 构建。预览图中的状态文字与静态布局仅代表设计意图，不代表应用运行截图。</p>
+
+<script>
+const P = {
+  bg:'#FCFAF4', wall:'#2C2E26', grid:'#E8E3D8', line:'#E1DCD0', accent:'#5C7F65',
+  bed:'#DCCBAB', bedDetail:'#C9B492', desk:'#CBB99D', deskDetail:'#B5A184',
+  chair:'#AEBBA9', chairDetail:'#8FA28C', cabinet:'#BCC3B7', cabinetDetail:'#9FA99A',
+  display:'#D8C9B5', displayDetail:'#BCA98F', plant:'#7F9C81', plantDetail:'#5F7C63', pot:'#C9A98A',
+  danger:'#B4513F'
+};
+
+function glyph(type){
+  switch(type){
+    case 'bed': return `<rect x="-60" y="-100" width="120" height="200" rx="6" fill="${P.bed}"/>
+      <rect x="-60" y="-100" width="120" height="10" rx="5" fill="${P.bedDetail}"/>
+      <rect x="-40" y="-76" width="80" height="34" rx="8" fill="#F4EEE1"/>
+      <path d="M-52 24h104" stroke="${P.bedDetail}" stroke-width="1.4"/>`;
+    case 'desk': return `<rect x="-60" y="-30" width="120" height="60" rx="4" fill="${P.desk}"/>
+      <path d="M-50 -21h100" stroke="${P.deskDetail}" stroke-width="1.4"/>
+      <path d="M22 4h21" stroke="${P.deskDetail}" stroke-width="1.4"/>`;
+    case 'chair': return `<rect x="-25" y="-25" width="50" height="50" rx="8" fill="${P.chair}"/>
+      <rect x="-21" y="-21" width="42" height="9" rx="4" fill="${P.chairDetail}"/>
+      <path d="M-19 19h38" stroke="${P.chairDetail}" stroke-width="1.2"/>`;
+    case 'cabinet': return `<rect x="-45" y="-25" width="90" height="50" rx="4" fill="${P.cabinet}"/>
+      <path d="M0 -22v44" stroke="${P.cabinetDetail}" stroke-width="1.2"/>
+      <circle cx="-4" cy="0" r="1.6" fill="${P.cabinetDetail}"/><circle cx="4" cy="0" r="1.6" fill="${P.cabinetDetail}"/>`;
+    case 'display': return `<rect x="-50" y="-22.5" width="100" height="45" rx="4" fill="${P.display}"/>
+      <path d="M-45 -7.5h90M-45 7.5h90" stroke="${P.displayDetail}" stroke-width="1.1"/>
+      <circle cx="-20" cy="0" r="4" fill="${P.plant}"/>
+      <rect x="7" y="-6" width="13" height="12" rx="2" fill="${P.deskDetail}"/>`;
+    case 'plant': return `<rect x="-14" y="4" width="28" height="17" rx="4" fill="${P.pot}"/>
+      <circle cx="0" cy="-4" r="15" fill="${P.plant}"/>
+      <circle cx="-8" cy="-1" r="8" fill="${P.plantDetail}"/>
+      <circle cx="7" cy="-8" r="7" fill="${P.plantDetail}"/>
+      <path d="M0 -15v19" stroke="${P.plantDetail}" stroke-width="1.2"/>`;
+    default: return '';
+  }
+}
+
+function roomSVG(spec){
+  const pad = spec.pad || 12;
+  const items = spec.items || [];
+  const selected = spec.selected || [];
+  const conflict = spec.conflict || [];
+  const w = spec.template === 'booth' ? 400 : 600;
+  const h = spec.template === 'booth' ? 300 : 400;
+  let s = `<defs><pattern id="grid${w}" width="50" height="50" patternUnits="userSpaceOnUse">
+      <path d="M50 0H0v50" fill="none" stroke="${P.grid}" stroke-width=".9"/></pattern></defs>`;
+  s += `<rect x="0" y="0" width="${w}" height="${h}" rx="6" fill="${P.bg}"/>`;
+  s += `<rect x="0" y="0" width="${w}" height="${h}" rx="6" fill="url(#grid${w})" opacity=".85"/>`;
+  s += `<rect x="0" y="0" width="${w}" height="${h}" rx="6" fill="none" stroke="${P.wall}" stroke-width="2.4"/>`;
+  if(spec.template === 'booth'){
+    s += `<rect x="${w/2-55}" y="${h-4}" width="110" height="8" fill="${P.bg}"/>`;
+    s += `<path d="M${w/2} ${h-54}l-12 22h24z" fill="#B9B3A5"/>`;
+    s += `<path d="M${w/2-55} ${h}l20-36M${w/2+55} ${h}l-20-36" stroke="#B9B3A5" stroke-dasharray="4 4" stroke-width="1"/>`;
+  } else {
+    s += `<rect x="424" y="${h-4}" width="100" height="8" fill="${P.bg}"/>`;
+    s += `<path d="M424 ${h}v-96" stroke="#B9B3A5" stroke-width="1.2"/>`;
+    s += `<path d="M424 ${h}a96 96 0 0142 -79" fill="none" stroke="#B9B3A5" stroke-width="1.2"/>`;
+    s += `<rect x="176" y="-1" width="140" height="4" fill="${P.bg}"/>`;
+    s += `<path d="M176 2.5h140" stroke="${P.wall}" stroke-width="1.4"/><path d="M176 -1h140" stroke="#B9B3A5" stroke-width="1"/>`;
+  }
+  items.forEach((it, i) => {
+    const [type, x, y, rot] = it;
+    s += `<g transform="translate(${x} ${y}) rotate(${rot||0})">${glyph(type)}</g>`;
+  });
+  conflict.forEach((idx) => {
+    const [type, x, y, rot] = items[idx];
+    const box = { bed:[120,200], desk:[120,60], chair:[50,50], cabinet:[90,50], display:[100,45], plant:[50,50] }[type];
+    const bw = rot === 90 || rot === 270 ? box[1] : box[0];
+    const bh = rot === 90 || rot === 270 ? box[0] : box[1];
+    s += `<rect x="${x-bw/2-2}" y="${y-bh/2-2}" width="${bw+4}" height="${bh+4}" rx="4" fill="none" stroke="${P.danger}" stroke-width="1.8" stroke-dasharray="5 4"/>`;
+    s += `<circle cx="${x+bw/2+1}" cy="${y-bh/2-6}" r="6.5" fill="${P.danger}"/>`;
+    s += `<path d="M${x+bw/2-0.2} ${y-bh/2-9.5}v4.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`;
+  });
+  selected.forEach((idx) => {
+    const [type, x, y, rot] = items[idx];
+    const box = { bed:[120,200], desk:[120,60], chair:[50,50], cabinet:[90,50], display:[100,45], plant:[50,50] }[type];
+    const bw = rot === 90 || rot === 270 ? box[1] : box[0];
+    const bh = rot === 90 || rot === 270 ? box[0] : box[1];
+    s += `<rect x="${x-bw/2-5}" y="${y-bh/2-5}" width="${bw+10}" height="${bh+10}" rx="4" fill="none" stroke="${P.accent}" stroke-width="1.8"/>`;
+    [[x-bw/2-5,y-bh/2-5],[x+bw/2+5,y-bh/2-5],[x-bw/2-5,y+bh/2+5],[x+bw/2+5,y+bh/2+5]].forEach(([cx,cy])=>{
+      s += `<circle cx="${cx}" cy="${cy}" r="3.2" fill="#fff" stroke="${P.accent}" stroke-width="1.5"/>`;
+    });
+  });
+  return `<svg viewBox="${-pad} ${-pad} ${w+pad*2} ${h+pad*2}" style="position:absolute;inset:0;width:100%;height:100%;display:block" preserveAspectRatio="xMidYMid meet">${s}</svg>`;
+}
+
+document.querySelectorAll('.preview[data-plan], .art[data-plan], .plan[data-plan]').forEach((node) => {
+  const spec = JSON.parse(node.getAttribute('data-plan'));
+  const holder = document.createElement('div');
+  holder.style.cssText = 'position:absolute;inset:0;z-index:1';
+  holder.innerHTML = roomSVG(spec);
+  node.appendChild(holder);
+});
+
+const chipDefs = [
+  ['bed','床'],['desk','桌子'],['chair','椅子'],['cabinet','柜子'],['display','展示架'],['plant','绿植']
+];
+const chips = document.getElementById('chips');
+chips.innerHTML = chipDefs.map(([type, label]) => {
+  const box = { bed:[120,200], desk:[120,60], chair:[50,50], cabinet:[90,50], display:[100,45], plant:[50,50] }[type];
+  const scale = 30 / Math.max(box[0], box[1]);
+  return `<div class="chip"><svg viewBox="-22 -22 44 44"><g transform="scale(${scale})">${glyph(type)}</g></svg><span>${label}</span></div>`;
+}).join('');
+</script>
+</body>
+</html>
