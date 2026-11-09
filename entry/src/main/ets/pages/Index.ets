@@ -50,7 +50,9 @@ struct Index {
 
   onBackPress(): boolean {
     if (this.saveVisible) {
-      this.cancelSave();
+      if (!this.saveBusy) {
+        this.cancelSave();
+      }
       return true;
     }
     if (this.unsavedVisible) {
@@ -163,6 +165,10 @@ struct Index {
   }
 
   private handleEditorBack(): void {
+    if (this.editorView.isSaving) {
+      this.showToast('正在保存，请稍候', 'success');
+      return;
+    }
     if (this.editorView.isDirty) {
       this.unsavedVisible = true;
       return;
@@ -197,6 +203,9 @@ struct Index {
   }
 
   private cancelSave(): void {
+    if (this.saveBusy) {
+      return;
+    }
     this.saveVisible = false;
     this.saveError = '';
     if (this.exitAfterSave) {
