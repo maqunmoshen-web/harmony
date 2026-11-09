@@ -6,6 +6,8 @@ import { UiIcon } from '../components/UiIcon';
 
 @Component
 export struct TemplateScreen {
+  @Prop @Watch('onActiveChanged') active: boolean = true;
+  @Prop pageError: string = '';
   @Prop selectedId: string = '';
   onSelect: (id: string) => void = () => {};
   onBack: () => void = () => {};
@@ -14,14 +16,40 @@ export struct TemplateScreen {
   @State appearOffset: number = 14;
   @State pressed: boolean = false;
   private templates: SpaceTemplate[] = TemplateCatalog.list();
+  private entranceTimer: number = -1;
 
   aboutToAppear(): void {
-    setTimeout(() => {
+    if (!this.active) {
+      this.finishEntrance();
+      return;
+    }
+    this.entranceTimer = setTimeout(() => {
+      this.entranceTimer = -1;
       animateTo({ duration: 360, curve: Curve.Friction }, () => {
         this.entered = 1;
         this.appearOffset = 0;
       });
     }, 30);
+  }
+
+  aboutToDisappear(): void {
+    this.finishEntrance();
+  }
+
+  private onActiveChanged(): void {
+    if (!this.active) {
+      this.finishEntrance();
+    }
+  }
+
+  private finishEntrance(): void {
+    if (this.entranceTimer >= 0) {
+      clearTimeout(this.entranceTimer);
+      this.entranceTimer = -1;
+    }
+    this.entered = 1;
+    this.appearOffset = 0;
+    this.pressed = false;
   }
 
   private selectedName(): string {
@@ -85,6 +113,7 @@ export struct TemplateScreen {
           Column({ space: 14 }) {
             ForEach(this.templates, (template: SpaceTemplate, index: number) => {
               TemplateCard({
+                active: this.active,
                 template: template,
                 selected: this.selectedId === template.id,
                 index: index,
@@ -118,6 +147,14 @@ export struct TemplateScreen {
       .edgeEffect(EdgeEffect.Spring)
 
       Column() {
+        if (this.pageError.length > 0) {
+          Text(this.pageError)
+            .id('template-error')
+            .fontSize(AppText.small)
+            .fontColor(AppColors.danger)
+            .width('100%')
+            .padding({ left: AppSpace.page, right: AppSpace.page, bottom: 8 })
+        }
         Row() {
           Column() {
             Text('当前底图')
@@ -159,10 +196,12 @@ export struct TemplateScreen {
             }
           })
           .onClick(() => {
-            if (this.selectedId.length > 0) {
+            if (this.active && this.selectedId.length > 0) {
               this.onCreate();
             }
           })
+          .enabled(this.active && this.selectedId.length > 0)
+          .id('template-create')
         }
         .width('100%')
         .padding({ left: AppSpace.page, right: AppSpace.page, top: 12, bottom: 8 })

@@ -249,7 +249,7 @@ export struct LayoutCanvas {
           }
           this.updateScheduling();
         })
-        .id('layout-canvas')
+        .id('editor-canvas')
 
       if (this.rippleVisible) {
         Circle()

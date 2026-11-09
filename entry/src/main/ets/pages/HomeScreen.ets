@@ -6,12 +6,13 @@ import { UiIcon } from '../components/UiIcon';
 
 @Component
 struct EmptyRoomSketch {
+  @Prop @Watch('draw') active: boolean = true;
   private settings: RenderingContextSettings = new RenderingContextSettings(true);
   private context: CanvasRenderingContext2D = new CanvasRenderingContext2D(this.settings);
   private ready: boolean = false;
 
   private draw(): void {
-    if (!this.ready) {
+    if (!this.ready || !this.active) {
       return;
     }
     const ctx = this.context;
@@ -66,6 +67,10 @@ struct EmptyRoomSketch {
 
 @Component
 export struct HomeScreen {
+  @Prop @Watch('onActiveChanged') active: boolean = true;
+  @Prop opening: boolean = false;
+  @Prop pageError: string = '';
+  @Prop warningMessages: string[] = [];
   @Prop plans: PlanSummary[] = [];
   @Prop loading: boolean = true;
   @Prop warnings: number = 0;
@@ -76,14 +81,40 @@ export struct HomeScreen {
   @State entered: number = 0;
   @State appearOffset: number = 12;
   @State ctaPressed: boolean = false;
+  private entranceTimer: number = -1;
 
   aboutToAppear(): void {
-    setTimeout(() => {
+    if (!this.active) {
+      this.finishEntrance();
+      return;
+    }
+    this.entranceTimer = setTimeout(() => {
+      this.entranceTimer = -1;
       animateTo({ duration: 420, curve: Curve.Friction }, () => {
         this.entered = 1;
         this.appearOffset = 0;
       });
     }, 40);
+  }
+
+  aboutToDisappear(): void {
+    this.finishEntrance();
+  }
+
+  private onActiveChanged(): void {
+    if (!this.active) {
+      this.finishEntrance();
+    }
+  }
+
+  private finishEntrance(): void {
+    if (this.entranceTimer >= 0) {
+      clearTimeout(this.entranceTimer);
+      this.entranceTimer = -1;
+    }
+    this.entered = 1;
+    this.appearOffset = 0;
+    this.ctaPressed = false;
   }
 
   private latestLabel(): string {
@@ -124,8 +155,12 @@ export struct HomeScreen {
       }
     })
     .onClick(() => {
-      this.onNew();
+      if (this.active && !this.opening) {
+        this.onNew();
+      }
     })
+    .enabled(this.active && !this.opening)
+    .id('new-space')
   }
 
   build() {
@@ -239,6 +274,24 @@ export struct HomeScreen {
           .border({ width: 1, color: AppColors.line })
         }
 
+        if (this.pageError.length > 0) {
+          Text(this.pageError)
+            .id('page-error')
+            .fontSize(AppText.small)
+            .fontColor(AppColors.danger)
+            .width('100%')
+            .margin({ bottom: 12 })
+        }
+
+        if (this.opening) {
+          Text('正在打开方案…')
+            .id('plan-opening')
+            .fontSize(AppText.small)
+            .fontColor(AppColors.inkSoft)
+            .width('100%')
+            .margin({ bottom: 12 })
+        }
+
         if (this.loading) {
           Column({ space: 10 }) {
             Row({ space: 12 }) {
@@ -262,7 +315,7 @@ export struct HomeScreen {
           .alignItems(HorizontalAlign.Start)
         } else if (this.plans.length === 0 && this.storageError.length === 0) {
           Column() {
-            EmptyRoomSketch()
+            EmptyRoomSketch({ active: this.active })
             Text('还没有保存的方案')
               .fontSize(AppText.headline)
               .fontWeight(FontWeight.Medium)
@@ -283,8 +336,12 @@ export struct HomeScreen {
               .borderRadius(AppRadius.pill)
               .backgroundColor(AppColors.accentSoft)
               .onClick(() => {
-                this.onNew();
+                if (this.active && !this.opening) {
+                  this.onNew();
+                }
               })
+              .enabled(this.active && !this.opening)
+              .id('new-space-empty')
           }
           .width('100%')
           .padding({ top: 30, bottom: 30, left: 20, right: 20 })
@@ -296,6 +353,8 @@ export struct HomeScreen {
             ForEach(this.plans, (summary: PlanSummary, index: number) => {
               Column() {
                 PlanCard({
+                  active: this.active,
+                  opening: this.opening,
                   summary: summary,
                   index: index,
                   onOpen: (id: string) => {
@@ -311,13 +370,17 @@ export struct HomeScreen {
         }
 
         if (this.warnings > 0) {
-          Row({ space: 6 }) {
-            Circle().width(5).height(5).fill(AppColors.warning)
-            Text(`${this.warnings} 个文件无法读取，已隔离，其他方案不受影响`)
-              .fontSize(AppText.micro)
-              .fontColor(AppColors.warning)
+          Column({ space: 6 }) {
+            ForEach(this.warningMessages, (message: string, index: number) => {
+              Text(message)
+                .fontSize(AppText.micro)
+                .fontColor(AppColors.warning)
+                .width('100%')
+                .id(`storage-warning-${index}`)
+            }, (message: string, index: number) => `${index}-${message}`)
           }
           .width('100%')
+          .alignItems(HorizontalAlign.Start)
           .margin({ top: 4 })
         }
 

@@ -10,6 +10,7 @@ export struct TemplateCard {
   @Prop template: SpaceTemplate = new SpaceTemplate('dorm', '宿舍', 600, 400, 'template_dorm', '');
   @Prop selected: boolean = false;
   @Prop index: number = 0;
+  @Prop @Watch('onActiveChanged') active: boolean = true;
   onChoose: (id: string) => void = () => {};
   @State canvasWidth: number = 0;
   @State canvasHeight: number = 0;
@@ -19,9 +20,16 @@ export struct TemplateCard {
   private settings: RenderingContextSettings = new RenderingContextSettings(true);
   private context: CanvasRenderingContext2D = new CanvasRenderingContext2D(this.settings);
   private ready: boolean = false;
+  private entranceTimer: number = -1;
+  private visible: boolean = true;
 
   aboutToAppear(): void {
-    setTimeout(() => {
+    if (!this.active) {
+      this.finishEntrance();
+      return;
+    }
+    this.entranceTimer = setTimeout(() => {
+      this.entranceTimer = -1;
       animateTo({ duration: AppMotion.slow, curve: Curve.Friction }, () => {
         this.appear = 1;
         this.appearOffset = 0;
@@ -29,8 +37,30 @@ export struct TemplateCard {
     }, this.index * 80 + 40);
   }
 
+  aboutToDisappear(): void {
+    this.ready = false;
+    this.finishEntrance();
+  }
+
+  private finishEntrance(): void {
+    if (this.entranceTimer >= 0) {
+      clearTimeout(this.entranceTimer);
+      this.entranceTimer = -1;
+    }
+    this.appear = 1;
+    this.appearOffset = 0;
+    this.pressed = false;
+  }
+
+  private onActiveChanged(): void {
+    if (!this.active) {
+      this.finishEntrance();
+    }
+    this.draw();
+  }
+
   private draw(): void {
-    if (!this.ready || this.canvasWidth <= 0 || this.canvasHeight <= 0) {
+    if (!this.ready || !this.active || !this.visible || this.canvasWidth <= 0 || this.canvasHeight <= 0) {
       return;
     }
     const viewport = Viewport.fit(this.template, this.canvasWidth, this.canvasHeight, 18);
@@ -51,6 +81,10 @@ export struct TemplateCard {
           .onAreaChange((oldValue: Area, newValue: Area) => {
             this.canvasWidth = Number(newValue.width);
             this.canvasHeight = Number(newValue.height);
+            this.draw();
+          })
+          .onVisibleAreaChange([0], (isVisible: boolean, currentRatio: number) => {
+            this.visible = isVisible;
             this.draw();
           })
 
@@ -144,7 +178,11 @@ export struct TemplateCard {
       }
     })
     .onClick(() => {
-      this.onChoose(this.template.id);
+      if (this.active) {
+        this.onChoose(this.template.id);
+      }
     })
+    .enabled(this.active)
+    .id(`template-${this.template.id}`)
   }
 }

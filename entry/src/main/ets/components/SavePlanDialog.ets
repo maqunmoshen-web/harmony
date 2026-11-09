@@ -4,23 +4,50 @@ import { UiIcon } from './UiIcon';
 
 @Component
 export struct SavePlanDialog {
+  @Prop @Watch('onActiveChanged') active: boolean = true;
   @Prop initialName: string = '';
   @Prop busy: boolean = false;
   @Prop errorMessage: string = '';
   onCancel: () => void = () => {};
   onConfirm: (name: string) => void = () => {};
+  onNameChange: (name: string) => void = () => {};
   @State name: string = '';
   @State entered: boolean = false;
   @State touched: boolean = false;
   @State confirmPressed: boolean = false;
+  private entranceTimer: number = -1;
 
   aboutToAppear(): void {
     this.name = this.initialName;
-    setTimeout(() => {
+    if (!this.active) {
+      this.finishEntrance();
+      return;
+    }
+    this.entranceTimer = setTimeout(() => {
+      this.entranceTimer = -1;
       animateTo({ duration: AppMotion.base, curve: Curve.Friction }, () => {
         this.entered = true;
       });
     }, 20);
+  }
+
+  aboutToDisappear(): void {
+    this.finishEntrance();
+  }
+
+  private onActiveChanged(): void {
+    if (!this.active) {
+      this.finishEntrance();
+    }
+  }
+
+  private finishEntrance(): void {
+    if (this.entranceTimer >= 0) {
+      clearTimeout(this.entranceTimer);
+      this.entranceTimer = -1;
+    }
+    this.entered = true;
+    this.confirmPressed = false;
   }
 
   private trimmedLength(): number {
@@ -92,6 +119,7 @@ export struct SavePlanDialog {
         .margin({ top: AppSpace.lg })
 
         TextInput({ text: this.name, placeholder: '例如：周末阅读角' })
+          .id('plan-name-input')
           .height(54)
           .width('100%')
           .fontSize(16)
@@ -106,10 +134,12 @@ export struct SavePlanDialog {
           .onChange((value: string) => {
             this.name = value;
             this.touched = true;
+            this.onNameChange(value);
           })
 
         Row() {
           Text(this.hint())
+            .id('save-validation')
             .fontSize(AppText.micro)
             .fontColor(this.errorMessage.length > 0 || (this.touched && !this.isValid())
               ? AppColors.danger : AppColors.inkFaint)
@@ -171,6 +201,8 @@ export struct SavePlanDialog {
               this.touched = true;
             }
           })
+          .enabled(this.isValid() && !this.busy)
+          .id('save-confirm')
         }
         .width('100%')
         .margin({ top: AppSpace.lg })

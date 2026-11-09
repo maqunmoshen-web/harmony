@@ -6,12 +6,32 @@ import { ItemCatalog } from '../catalog/ItemCatalog';
 @Component
 struct PaletteChip {
   @Prop type: ItemType = new ItemType('bed', '床', 120, 200, 'item_bed', '#DCCBAB');
-  @Prop interactive: boolean = true;
+  @Prop @Watch('onInteractiveChanged') interactive: boolean = true;
   onAdd: (typeId: string) => void = () => {};
   @State pressed: boolean = false;
   @State pop: boolean = false;
   private settings: RenderingContextSettings = new RenderingContextSettings(true);
   private context: CanvasRenderingContext2D = new CanvasRenderingContext2D(this.settings);
+  private popTimer: number = -1;
+
+  aboutToDisappear(): void {
+    this.clearPop();
+  }
+
+  private onInteractiveChanged(): void {
+    if (!this.interactive) {
+      this.clearPop();
+    }
+  }
+
+  private clearPop(): void {
+    if (this.popTimer >= 0) {
+      clearTimeout(this.popTimer);
+      this.popTimer = -1;
+    }
+    this.pop = false;
+    this.pressed = false;
+  }
 
   private drawGlyph(): void {
     const ctx = this.context;
@@ -59,10 +79,16 @@ struct PaletteChip {
       }
       this.onAdd(this.type.id);
       this.pop = true;
-      setTimeout(() => {
+      if (this.popTimer >= 0) {
+        clearTimeout(this.popTimer);
+      }
+      this.popTimer = setTimeout(() => {
+        this.popTimer = -1;
         this.pop = false;
       }, 120);
     })
+    .enabled(this.interactive)
+    .id(`item-type-${this.type.id}`)
   }
 }
 

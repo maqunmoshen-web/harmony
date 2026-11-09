@@ -3,16 +3,41 @@ import { UiIcon } from './UiIcon';
 
 @Component
 export struct ToastBar {
+  @Prop @Watch('onActiveChanged') active: boolean = true;
   @Prop message: string = '';
   @Prop kind: string = 'success';
   @State entered: boolean = false;
+  private entranceTimer: number = -1;
 
   aboutToAppear(): void {
-    setTimeout(() => {
+    if (!this.active) {
+      this.finishEntrance();
+      return;
+    }
+    this.entranceTimer = setTimeout(() => {
+      this.entranceTimer = -1;
       animateTo({ duration: AppMotion.base, curve: Curve.Friction }, () => {
         this.entered = true;
       });
     }, 16);
+  }
+
+  aboutToDisappear(): void {
+    this.finishEntrance();
+  }
+
+  private onActiveChanged(): void {
+    if (!this.active) {
+      this.finishEntrance();
+    }
+  }
+
+  private finishEntrance(): void {
+    if (this.entranceTimer >= 0) {
+      clearTimeout(this.entranceTimer);
+      this.entranceTimer = -1;
+    }
+    this.entered = true;
   }
 
   build() {
@@ -23,6 +48,7 @@ export struct ToastBar {
         UiIcon({ kind: 'close', iconSize: 14, color: AppColors.surface, strokeWidth: 2 })
       }
       Text(this.message)
+        .id('save-result')
         .fontSize(AppText.small)
         .fontColor(AppColors.surface)
         .maxLines(2)

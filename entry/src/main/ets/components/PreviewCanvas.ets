@@ -6,6 +6,7 @@ import { FrameScheduler } from '../platform/FrameScheduler';
 
 @Component
 export struct PreviewCanvas {
+  @Prop @Watch('onActiveChanged') active: boolean = true;
   @Prop @Watch('scheduleDraw') plan: SpacePlan =
     new SpacePlan(1, 'preview', '', 'dorm', [], '', '');
   @Prop @Watch('scheduleDraw') templateId: string = 'dorm';
@@ -21,7 +22,7 @@ export struct PreviewCanvas {
   aboutToAppear(): void {
     this.mounted = true;
     this.scheduler = new FrameScheduler();
-    this.scheduler.setActive(this.visible);
+    this.scheduler.setActive(this.visible && this.active);
     this.scheduleDraw();
   }
 
@@ -29,6 +30,11 @@ export struct PreviewCanvas {
     this.mounted = false;
     this.ready = false;
     this.scheduler.dispose();
+  }
+
+  private onActiveChanged(): void {
+    this.scheduler.setActive(this.mounted && this.visible && this.active);
+    this.scheduleDraw();
   }
 
   private scheduleDraw(): void {
@@ -40,7 +46,7 @@ export struct PreviewCanvas {
   }
 
   private draw(): void {
-    if (!this.ready || !this.mounted || !this.visible ||
+    if (!this.ready || !this.mounted || !this.visible || !this.active ||
       this.canvasWidth <= 0 || this.canvasHeight <= 0) {
       return;
     }
@@ -67,7 +73,7 @@ export struct PreviewCanvas {
       })
       .onVisibleAreaChange([0], (isVisible: boolean, currentRatio: number) => {
         this.visible = isVisible;
-        this.scheduler.setActive(this.mounted && isVisible);
+        this.scheduler.setActive(this.mounted && isVisible && this.active);
         if (isVisible) {
           this.scheduleDraw();
         }

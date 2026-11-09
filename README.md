@@ -26,7 +26,7 @@
 | FR-008 越界 / 重叠反馈 | 已实现 | `domain/LayoutValidator.ets`、`render/SceneRenderer.ets` |
 | FR-009 命名保存 | 已实现（设备待验证） | `components/SavePlanDialog.ets`、`repository/PlanRepository.ets` |
 | FR-010 多方案列表与预览 | 已实现（设备待验证） | `pages/HomeScreen.ets`、`components/PlanCard.ets` |
-| FR-011 重新打开继续编辑 | 已实现（设备待验证） | `pages/Index.ets`、`domain/EditorEngine.open` |
+| FR-011 重新打开继续编辑 | 已实现（设备待验证） | `state/AppController.ets`、`domain/EditorEngine.open` |
 | FR-012 进程重启恢复 | 已实现（设备待验证） | `platform/FileStore.ets`、`repository/PlanCodec.ets` |
 
 ## 技术栈与环境
@@ -85,7 +85,7 @@ pwsh -NoProfile -File ./design/render-preview.ps1
 
 当前结果：
 
-- 业务与渲染契约测试：**81 项通过，0 失败**（原有领域 27 项、共享模型 15 项、编辑器与 Store 18 项、画布输入与绘制调用 12 项、跨模块集成 9 项）。覆盖目录与严格编解码、Unicode 名称、ID 预留、历史 50 条、手势事务、保存守卫、脏状态、重绘调度、预览隔离和写入异常。
+- 业务与渲染契约测试：**138 项通过，0 失败**（原有领域 27 项、共享模型 15 项、编辑器与 Store 18 项、画布 12 项、跨模块集成 9 项、几何与冲突 12 项、持久化恢复 18 项、页面控制器 22 项、组件契约 5 项）。新增覆盖提交点前后中断恢复、备份回滚、UTF-8 短写与 flush、操作串行化、同名方案、重复保存、三种离开分支和迟到回调隔离。
 - 构建：`assembleHap` **BUILD SUCCESSFUL**，产物为未签名 HAP。
 - 设计预览：`design/preview.png` 已由 `design/preview.html` 渲染生成。
 - 尚未执行：真机 / 模拟器 UI 自动化、进程重启恢复、30 物件性能实测——这些需要可用设备，未在本环境完成，不能视为已通过。
@@ -96,13 +96,14 @@ pwsh -NoProfile -File ./design/render-preview.ps1
 AppScope/                         应用级配置与图标
 entry/src/main/ets/
   entryability/EntryAbility.ets   入口 Ability，注入 filesDir
-  pages/Index.ets                 页面路由、会话编排、保存协调
+  pages/Index.ets                 页面渲染、切换动效与通知
   pages/HomeScreen.ets            方案首页（列表 / 空态 / 读取异常）
   pages/TemplateScreen.ets        新建空间底图选择
   pages/EditorScreen.ets          空间编辑页与弹窗层
   components/                     Canvas、物件库、工具栏、卡片、弹窗、图标
   domain/                         编辑器、历史、几何、冲突检测
   state/EditorStore.ets            独立快照订阅与编辑命令入口
+  state/AppController.ets          导航、异步会话、保存与离开守卫
   render/                         场景、物件、预览绘制与手势输入适配
   model/ catalog/ repository/     共享模型、目录、方案编解码与仓储
   platform/                       文件存储、时钟、ID 与单次帧调度
@@ -118,6 +119,7 @@ tools/deveco-mcp.mjs              DevEco MCP 客户端
 - 当前环境无可用真机 / 模拟器（`hdc list targets` 为空），未生成应用运行截图，也未执行自动化 UI 测试；设计预览为静态 HTML，不代替运行截图。
 - HAP 未签名，未做安装验证。
 - 方案持久化与进程重启恢复的代码已实现，但只能在设备上完成最终验收。
+- 文件适配器采用单应用进程、单仓储写入者下的同步新文件检查与串行操作；不承诺多个进程同时写入的原子排他创建，也不承诺整机断电的硬件持久性。
 - 团队人数、姓名、GitHub 账号与验收设备沿用需求文档中的空位，未代填。
 
 ## 文档

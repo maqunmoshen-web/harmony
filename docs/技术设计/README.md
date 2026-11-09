@@ -4,7 +4,7 @@
 | --- | --- |
 | 版本与日期 | V1.0 / 2026-11-09 |
 | 需求基线 | [软件需求说明书 V1.0](../软件需求说明书.md) |
-| 当前状态 | 前端与 M-01～M-03、M-05 的核心逻辑已实现于 `entry/`；M-01～M-03 契约、状态订阅与手势边界已补齐；`assembleHap` 构建通过，81 项业务与渲染契约测试通过；设备 UI 测试待执行 |
+| 当前状态 | 前端与 M-01～M-06 的核心逻辑已实现于 `entry/`；已补齐稳定几何检测、备份事务恢复及 AppController 页面协调；`assembleHap` 构建通过，业务与组件契约测试通过；设备 UI 测试待执行 |
 | 团队信息 | 姓名、GitHub 账号和实际人数继续保留空位，不代填 |
 
 > 前端视觉、页面结构、动效规范与实现验证记录见[前端设计说明](../前端设计/README.md)。
@@ -71,7 +71,7 @@ entry/src/main/ets/
   model/SpacePlan.ets, Errors.ets, Validation.ets
   catalog/TemplateCatalog.ets, ItemCatalog.ets
   domain/EditorEngine.ets, HistoryManager.ets, Geometry.ets, LayoutValidator.ets
-  state/EditorStore.ets           # Index.ets 协调导航与保存
+  state/EditorStore.ets, AppController.ets  # 状态订阅、导航与保存协调
   render/SceneRenderer.ets, PreviewRenderer.ets, InputAdapter.ets, ItemGlyph.ets
                                   # Viewport 在 domain/Geometry.ets
   repository/PlanRepository.ets, PlanCodec.ets

@@ -5,6 +5,15 @@ import { BusinessError } from '@kit.BasicServicesKit';
 export default class EntryAbility extends UIAbility {
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     AppStorage.setOrCreate<string>('filesDir', this.context.filesDir);
+    AppStorage.setOrCreate<boolean>('appActive', true);
+  }
+
+  onForeground(): void {
+    AppStorage.setOrCreate<boolean>('appActive', true);
+  }
+
+  onBackground(): void {
+    AppStorage.setOrCreate<boolean>('appActive', false);
   }
 
   onWindowStageCreate(windowStage: window.WindowStage): void {

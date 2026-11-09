@@ -224,7 +224,7 @@ flowchart LR
 ```text
 entry/src/main/ets/
   pages/
-    Index.ets              页面编排、保存/离开协调、toast
+    Index.ets              页面渲染、动效与 toast
     HomeScreen.ets         首页
     TemplateScreen.ets     新建空间
     EditorScreen.ets       编辑器页面与弹窗层
@@ -235,6 +235,7 @@ entry/src/main/ets/
   theme/Tokens.ets         色彩、字号、间距、圆角、动效 token
   render/                  SceneRenderer / ItemGlyph
   domain/                  EditorEngine / HistoryManager / Geometry / LayoutValidator
+  state/                   AppController 页面流程 / EditorStore 编辑命令
   model/ catalog/          共享模型与目录
   repository/ platform/    PlanRepository / PlanCodec / FilePlanStore
 ```
@@ -262,7 +263,7 @@ entry/src/main/ets/
 
 - `node tools/deveco-mcp.mjs build`：通过 DevEco MCP 调用 `build_project`，`assembleHap` 构建成功。
 - `node tools/deveco-mcp.mjs sync`：通过 DevEco MCP 调用 `project_sync` 成功。
-- `node tests/run-domain-tests.mjs`：81 项业务与渲染契约测试全部通过；M-01～M-03 接入与边界处理已补齐，视觉设计保持原样。
+- `node tests/run-domain-tests.mjs`：业务与渲染契约测试通过；M-01～M-06 接入与边界处理已补齐，新增几何、存储事务恢复、页面协调与组件生命周期覆盖，视觉设计保持原样。
 - 设计预览由 [`design/preview.html`](../../design/preview.html) 渲染为 [`design/preview.png`](../../design/preview.png)。
 
 未完成 / 未声明：

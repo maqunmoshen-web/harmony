@@ -29,12 +29,21 @@ class MemoryStore {
   files = new Map();
   failWrites = false;
   async listNames() { return [...this.files.keys()]; }
-  async exists(name) { return this.files.has(name); }
-  async read(name) { return this.files.get(name); }
-  async write(name, content) {
+  async readUtf8(name) {
+    if (!this.files.has(name)) throw new Error('missing');
+    return this.files.get(name);
+  }
+  async writeNewUtf8AndFlush(name, content) {
     if (this.failWrites) throw new Error('disk full');
+    if (this.files.has(name)) throw new Error('already exists');
     this.files.set(name, content);
   }
+  async renameToAbsent(source, target) {
+    if (!this.files.has(source) || this.files.has(target)) throw new Error('rename failed');
+    this.files.set(target, this.files.get(source));
+    this.files.delete(source);
+  }
+  async removeIfExists(name) { this.files.delete(name); }
 }
 
 function makeStore(ids = new FixedIdSource()) {
@@ -77,7 +86,7 @@ await test('unreadable and future-version files reserve IDs and cannot be overwr
   files.files.set('plan-2.json', '{');
   const listed = (await repository.list()).value;
   assert.equal(listed.plans.length, 0);
-  assert.equal(listed.warnings, 2);
+  assert.equal(listed.warnings.length, 2);
   const ids = new UniqueIdSource(new FixedIdSource());
   ids.reserve(listed.existingIds);
   assert.equal(makeStore(ids).view().plan.id, 'plan-3');

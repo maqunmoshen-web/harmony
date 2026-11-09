@@ -39,6 +39,7 @@ struct ToolButton {
         this.onTap();
       }
     })
+    .enabled(this.interactive)
   }
 }
 
@@ -60,6 +61,7 @@ export struct EditorToolbar {
           this.onScaleOut();
         }
       })
+      .id('action-scale-down')
 
       Text(`${Math.round(this.zoom * 100)}%`)
         .fontSize(AppText.small)
@@ -75,6 +77,7 @@ export struct EditorToolbar {
           this.onScaleIn();
         }
       })
+      .id('action-scale-up')
 
       Divider()
         .vertical(true)
@@ -89,6 +92,7 @@ export struct EditorToolbar {
           this.onRotate();
         }
       })
+      .id('action-rotate')
 
       Divider()
         .vertical(true)
@@ -104,6 +108,7 @@ export struct EditorToolbar {
           this.onDelete();
         }
       })
+      .id('action-delete')
     }
     .padding({ left: 5, right: 5, top: 4, bottom: 4 })
     .backgroundColor(AppColors.surfaceRaised)

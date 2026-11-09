@@ -391,22 +391,29 @@ class MemoryStore {
     return [...this.files.keys()];
   }
 
-  async exists(name) {
-    return this.files.has(name);
-  }
-
-  async read(name) {
+  async readUtf8(name) {
     if (!this.files.has(name)) {
       throw new Error('missing');
     }
     return this.files.get(name);
   }
 
-  async write(name, text) {
+  async writeNewUtf8AndFlush(name, text) {
     if (this.failWrites) {
       throw new Error('disk full');
     }
+    if (this.files.has(name)) throw new Error('already exists');
     this.files.set(name, text);
+  }
+
+  async renameToAbsent(source, target) {
+    if (!this.files.has(source) || this.files.has(target)) throw new Error('rename failed');
+    this.files.set(target, this.files.get(source));
+    this.files.delete(source);
+  }
+
+  async removeIfExists(name) {
+    this.files.delete(name);
   }
 }
 
@@ -456,7 +463,7 @@ await test('repository isolates corrupt files and keeps valid plans readable', a
   const listed = await repository.list();
   assert.equal(listed.ok, true);
   assert.equal(listed.value.plans.length, 1);
-  assert.equal(listed.value.warnings, 2);
+  assert.equal(listed.value.warnings.length, 2);
 
   const loaded = await repository.load(valid.value.id);
   assert.equal(loaded.ok, true);

@@ -47,6 +47,7 @@ struct CanvasIconButton {
         this.onTap();
       }
     })
+    .enabled(this.active)
   }
 }
 
@@ -78,6 +79,7 @@ export struct EditorScreen {
   onDelete: () => void = () => {};
   onCancelSave: () => void = () => {};
   onConfirmSave: (name: string) => void = () => {};
+  onSaveNameChange: (name: string) => void = () => {};
   onContinueEditing: () => void = () => {};
   onDiscard: () => void = () => {};
   onSaveAndExit: () => void = () => {};
@@ -195,7 +197,8 @@ export struct EditorScreen {
           this.onOpenSave();
         }
       })
-      .id('editor-save')
+      .enabled(this.canEdit())
+      .id('action-save')
     }
     .width('100%')
     .padding({ left: AppSpace.page, right: AppSpace.page, top: 6, bottom: 10 })
@@ -260,6 +263,7 @@ export struct EditorScreen {
               this.onUndo();
             }
           })
+          .id('action-undo')
           Divider()
             .vertical(true)
             .height(16)
@@ -271,6 +275,7 @@ export struct EditorScreen {
               this.onRedo();
             }
           })
+          .id('action-redo')
         }
         .padding({ left: 3, right: 3, top: 2, bottom: 2 })
         .backgroundColor('#FBFAF6')
@@ -296,14 +301,13 @@ export struct EditorScreen {
           .width(5)
           .height(5)
           .fill(AppColors.accent)
-        Text(ItemCatalog.label(this.selectedItem()?.typeId ?? ''))
+        Text(this.selectedProperties())
           .fontSize(AppText.micro)
           .fontColor(AppColors.inkSoft)
           .margin({ left: 6 })
-        Text('已选中 · 拖动调整位置')
-          .fontSize(AppText.micro)
-          .fontColor(AppColors.inkFaint)
-          .margin({ left: 8 })
+          .layoutWeight(1)
+          .maxLines(2)
+          .id('selected-item-properties')
       } else {
         Text('点击物件选中，拖动调整位置')
           .fontSize(AppText.micro)
@@ -312,8 +316,18 @@ export struct EditorScreen {
       Blank()
     }
     .width('100%')
-    .height(26)
+    .height(34)
     .padding({ left: 6, right: 6 })
+  }
+
+  private selectedProperties(): string {
+    const item = this.selectedItem();
+    if (item === undefined) {
+      return '';
+    }
+    const x = Math.round(item.x * 10) / 10;
+    const y = Math.round(item.y * 10) / 10;
+    return `${ItemCatalog.label(item.typeId)} · 位置 ${x}, ${y} · ${Math.round(item.scale * 100)}% · ${item.rotation}°`;
   }
 
   @Builder
@@ -386,7 +400,7 @@ export struct EditorScreen {
 
       if (this.toastMessage.length > 0) {
         Row() {
-          ToastBar({ message: this.toastMessage, kind: this.toastKind })
+          ToastBar({ active: this.active, message: this.toastMessage, kind: this.toastKind })
         }
         .margin({ bottom: 196 })
         .hitTestBehavior(HitTestMode.None)
@@ -394,6 +408,7 @@ export struct EditorScreen {
 
       if (this.saveVisible) {
         SavePlanDialog({
+          active: this.active,
           initialName: this.saveInitialName,
           busy: this.saveBusy,
           errorMessage: this.saveError,
@@ -402,12 +417,16 @@ export struct EditorScreen {
           },
           onConfirm: (name: string) => {
             this.onConfirmSave(name);
+          },
+          onNameChange: (name: string) => {
+            this.onSaveNameChange(name);
           }
         })
       }
 
       if (this.unsavedVisible) {
         UnsavedDialog({
+          active: this.active,
           onContinue: () => {
             this.onContinueEditing();
           },

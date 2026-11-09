@@ -1,13 +1,15 @@
 import { Conflict, ConflictKind, PlacedItem, SpaceConstants, SpaceTemplate } from '../model/SpacePlan';
-import { Geometry } from './Geometry';
+import { Geometry, Rect } from './Geometry';
 
 export class LayoutValidator {
   static check(template: SpaceTemplate, items: PlacedItem[]): Conflict[] {
     const conflicts: Conflict[] = [];
     const tolerance = SpaceConstants.BOUND_TOLERANCE;
+    const footprints: Rect[] = [];
 
     for (let i = 0; i < items.length; i++) {
       const rect = Geometry.itemRect(items[i]);
+      footprints.push(rect);
       const outside = rect.x < -tolerance ||
         rect.y < -tolerance ||
         rect.right > template.width + tolerance ||
@@ -18,14 +20,27 @@ export class LayoutValidator {
     }
 
     for (let i = 0; i < items.length; i++) {
-      const a = Geometry.itemRect(items[i]);
       for (let j = i + 1; j < items.length; j++) {
-        const b = Geometry.itemRect(items[j]);
-        if (Geometry.overlapArea(a, b) > SpaceConstants.OVERLAP_THRESHOLD) {
-          conflicts.push(new Conflict(ConflictKind.OVERLAP, [items[i].id, items[j].id]));
+        if (Geometry.overlapArea(footprints[i], footprints[j]) > SpaceConstants.OVERLAP_THRESHOLD) {
+          const firstId = items[i].id < items[j].id ? items[i].id : items[j].id;
+          const secondId = items[i].id < items[j].id ? items[j].id : items[i].id;
+          conflicts.push(new Conflict(ConflictKind.OVERLAP, [firstId, secondId]));
         }
       }
     }
+    // Painting order controls selection, not validation. Canonical ID ordering
+    // keeps warnings identical after a layout is reordered or loaded again.
+    conflicts.sort((a: Conflict, b: Conflict): number => {
+      if (a.kind !== b.kind) {
+        return a.kind < b.kind ? -1 : 1;
+      }
+      for (let i = 0; i < Math.min(a.itemIds.length, b.itemIds.length); i++) {
+        if (a.itemIds[i] !== b.itemIds[i]) {
+          return a.itemIds[i] < b.itemIds[i] ? -1 : 1;
+        }
+      }
+      return a.itemIds.length - b.itemIds.length;
+    });
     return conflicts;
   }
 

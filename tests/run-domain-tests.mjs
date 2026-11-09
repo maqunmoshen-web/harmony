@@ -47,6 +47,7 @@ const modules = [
   'domain/HistoryManager.ets',
   'domain/EditorEngine.ets',
   'state/EditorStore.ets',
+  'state/AppController.ets',
   'platform/Ids.ets',
   'platform/FrameScheduler.ets',
   'theme/Tokens.ets',
@@ -88,3 +89,7 @@ await import(pathToFileURL(path.join(here, 'models.test.mjs')).href);
 await import(pathToFileURL(path.join(here, 'editor.test.mjs')).href);
 await import(pathToFileURL(path.join(here, 'canvas.test.mjs')).href);
 await import(pathToFileURL(path.join(here, 'integration.test.mjs')).href);
+await import(pathToFileURL(path.join(here, 'geometry.test.mjs')).href);
+await import(pathToFileURL(path.join(here, 'persistence.test.mjs')).href);
+await import(pathToFileURL(path.join(here, 'app-controller.test.mjs')).href);
+await import(pathToFileURL(path.join(here, 'page-contract.test.mjs')).href);

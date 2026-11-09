@@ -3,7 +3,18 @@
  * be exercised outside a device. */
 export interface PlanStore {
   listNames(): Promise<string[]>;
-  exists(name: string): Promise<boolean>;
-  read(name: string): Promise<string>;
-  write(name: string, text: string): Promise<void>;
+  readUtf8(name: string): Promise<string>;
+  writeNewUtf8AndFlush(name: string, text: string): Promise<void>;
+  renameToAbsent(source: string, target: string): Promise<void>;
+  removeIfExists(name: string): Promise<void>;
+}
+
+/** A platform failure, kept separate from errors in decoded business data. */
+export class FileStoreError extends Error {
+  operation: string;
+
+  constructor(operation: string) {
+    super(`File store operation failed: ${operation}`);
+    this.operation = operation;
+  }
 }

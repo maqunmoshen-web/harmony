@@ -35,5 +35,6 @@ export struct ConflictBanner {
     .borderRadius(AppRadius.pill)
     .border({ width: 1, color: '#EBD3C2' })
     .hitTestBehavior(HitTestMode.None)
+    .id('conflict-summary')
   }
 }

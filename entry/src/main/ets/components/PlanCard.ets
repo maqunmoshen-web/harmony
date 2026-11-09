@@ -9,13 +9,21 @@ export struct PlanCard {
   @Prop summary: PlanSummary = new PlanSummary(
     new SpacePlan(1, 'preview', '', 'dorm', [], '', ''), 0, 0);
   @Prop index: number = 0;
+  @Prop @Watch('onActiveChanged') active: boolean = true;
+  @Prop opening: boolean = false;
   onOpen: (id: string) => void = () => {};
   @State appear: number = 0;
   @State appearOffset: number = 16;
   @State pressed: boolean = false;
+  private entranceTimer: number = -1;
 
   aboutToAppear(): void {
-    setTimeout(() => {
+    if (!this.active) {
+      this.finishEntrance();
+      return;
+    }
+    this.entranceTimer = setTimeout(() => {
+      this.entranceTimer = -1;
       animateTo({ duration: AppMotion.slow, curve: Curve.Friction }, () => {
         this.appear = 1;
         this.appearOffset = 0;
@@ -23,10 +31,31 @@ export struct PlanCard {
     }, this.index * AppMotion.stagger);
   }
 
+  aboutToDisappear(): void {
+    this.finishEntrance();
+  }
+
+  private onActiveChanged(): void {
+    if (!this.active) {
+      this.finishEntrance();
+    }
+  }
+
+  private finishEntrance(): void {
+    if (this.entranceTimer >= 0) {
+      clearTimeout(this.entranceTimer);
+      this.entranceTimer = -1;
+    }
+    this.appear = 1;
+    this.appearOffset = 0;
+    this.pressed = false;
+  }
+
   build() {
     Column() {
       Stack({ alignContent: Alignment.BottomStart }) {
         PreviewCanvas({
+          active: this.active,
           plan: this.summary.plan,
           templateId: this.summary.plan.templateId
         })
@@ -103,7 +132,11 @@ export struct PlanCard {
       }
     })
     .onClick(() => {
-      this.onOpen(this.summary.plan.id);
+      if (this.active && !this.opening) {
+        this.onOpen(this.summary.plan.id);
+      }
     })
+    .enabled(this.active && !this.opening)
+    .id(`plan-card-${this.summary.plan.id}`)
   }
 }

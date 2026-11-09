@@ -2,17 +2,42 @@ import { AppColors, AppMotion, AppRadius, AppSpace, AppText } from '../theme/Tok
 
 @Component
 export struct UnsavedDialog {
+  @Prop @Watch('onActiveChanged') active: boolean = true;
   onContinue: () => void = () => {};
   onDiscard: () => void = () => {};
   onSave: () => void = () => {};
   @State entered: boolean = false;
+  private entranceTimer: number = -1;
 
   aboutToAppear(): void {
-    setTimeout(() => {
+    if (!this.active) {
+      this.finishEntrance();
+      return;
+    }
+    this.entranceTimer = setTimeout(() => {
+      this.entranceTimer = -1;
       animateTo({ duration: AppMotion.base, curve: Curve.Friction }, () => {
         this.entered = true;
       });
     }, 16);
+  }
+
+  aboutToDisappear(): void {
+    this.finishEntrance();
+  }
+
+  private onActiveChanged(): void {
+    if (!this.active) {
+      this.finishEntrance();
+    }
+  }
+
+  private finishEntrance(): void {
+    if (this.entranceTimer >= 0) {
+      clearTimeout(this.entranceTimer);
+      this.entranceTimer = -1;
+    }
+    this.entered = true;
   }
 
   build() {
@@ -40,6 +65,7 @@ export struct UnsavedDialog {
 
         Column({ space: 8 }) {
           Text('保存后退出')
+            .id('leave-save')
             .fontSize(AppText.body)
             .fontWeight(FontWeight.Medium)
             .fontColor(AppColors.surface)
@@ -53,6 +79,7 @@ export struct UnsavedDialog {
             })
 
           Text('放弃修改')
+            .id('leave-discard')
             .fontSize(AppText.body)
             .fontColor(AppColors.danger)
             .textAlign(TextAlign.Center)
@@ -65,6 +92,7 @@ export struct UnsavedDialog {
             })
 
           Text('继续编辑')
+            .id('leave-continue')
             .fontSize(AppText.body)
             .fontColor(AppColors.inkSoft)
             .textAlign(TextAlign.Center)
