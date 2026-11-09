@@ -175,17 +175,20 @@ export class EditorViewState {
   canRedo: boolean;
   isDirty: boolean;
   isSaving: boolean;
+  isDragging: boolean;
   conflicts: Conflict[];
   revision: number;
 
   constructor(plan: SpacePlan, selectedItemId: string, canUndo: boolean, canRedo: boolean,
-    isDirty: boolean, isSaving: boolean, conflicts: Conflict[], revision: number) {
+    isDirty: boolean, isSaving: boolean, conflicts: Conflict[], revision: number,
+    isDragging: boolean = false) {
     this.plan = plan;
     this.selectedItemId = selectedItemId;
     this.canUndo = canUndo;
     this.canRedo = canRedo;
     this.isDirty = isDirty;
     this.isSaving = isSaving;
+    this.isDragging = isDragging;
     this.conflicts = conflicts;
     this.revision = revision;
   }

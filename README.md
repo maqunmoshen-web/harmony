@@ -85,7 +85,7 @@ pwsh -NoProfile -File ./design/render-preview.ps1
 
 当前结果：
 
-- 领域测试：**27 项通过，0 失败**（目录、名称校验、坐标与旋转占地、容差、重叠阈值、历史 50 条、拖动手势事务、撤销重做、脏状态、编解码异常、仓储隔离与写入失败保护）。
+- 业务与渲染契约测试：**81 项通过，0 失败**（原有领域 27 项、共享模型 15 项、编辑器与 Store 18 项、画布输入与绘制调用 12 项、跨模块集成 9 项）。覆盖目录与严格编解码、Unicode 名称、ID 预留、历史 50 条、手势事务、保存守卫、脏状态、重绘调度、预览隔离和写入异常。
 - 构建：`assembleHap` **BUILD SUCCESSFUL**，产物为未签名 HAP。
 - 设计预览：`design/preview.png` 已由 `design/preview.html` 渲染生成。
 - 尚未执行：真机 / 模拟器 UI 自动化、进程重启恢复、30 物件性能实测——这些需要可用设备，未在本环境完成，不能视为已通过。
@@ -102,9 +102,10 @@ entry/src/main/ets/
   pages/EditorScreen.ets          空间编辑页与弹窗层
   components/                     Canvas、物件库、工具栏、卡片、弹窗、图标
   domain/                         编辑器、历史、几何、冲突检测
-  render/                         场景与物件绘制
+  state/EditorStore.ets            独立快照订阅与编辑命令入口
+  render/                         场景、物件、预览绘制与手势输入适配
   model/ catalog/ repository/     共享模型、目录、方案编解码与仓储
-  platform/                       文件存储、时钟、ID
+  platform/                       文件存储、时钟、ID 与单次帧调度
   theme/                          颜色、字号、间距、圆角、动效 token
 design/                           静态设计预览与渲染脚本
 docs/                             需求、技术设计、前端设计文档

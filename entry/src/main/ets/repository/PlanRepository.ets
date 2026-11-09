@@ -10,10 +10,12 @@ import { Clock } from '../platform/Ids';
 export class PlanListResult {
   plans: PlanSummary[];
   warnings: number;
+  existingIds: string[];
 
-  constructor(plans: PlanSummary[], warnings: number) {
+  constructor(plans: PlanSummary[], warnings: number, existingIds: string[] = []) {
     this.plans = plans;
     this.warnings = warnings;
+    this.existingIds = existingIds;
   }
 }
 
@@ -35,14 +37,19 @@ export class PlanRepository {
     }
 
     const summaries: PlanSummary[] = [];
+    const existingIds: string[] = [];
     let warnings = 0;
     for (let i = 0; i < names.length; i++) {
       const fileName = names[i];
+      if (!fileName.endsWith('.json')) {
+        continue;
+      }
       const planId = fileName.substring(0, fileName.length - 5);
       if (!Validation.isValidPlanId(planId)) {
         warnings += 1;
         continue;
       }
+      existingIds.push(planId);
       try {
         const text = await this.store.read(fileName);
         const decoded = PlanCodec.decode(text);
@@ -77,7 +84,7 @@ export class PlanRepository {
       }
       return right - left;
     });
-    return OperationResult.success(new PlanListResult(summaries, warnings));
+    return OperationResult.success(new PlanListResult(summaries, warnings, existingIds));
   }
 
   async load(planId: string): Promise<OperationResult<SpacePlan>> {
@@ -108,7 +115,35 @@ export class PlanRepository {
       return OperationResult.failure<SpacePlan>(ErrorCode.CORRUPT_DATA, '方案 ID 不合法');
     }
     const candidate = plan.clone();
-    candidate.updatedAt = this.clock.now();
+    candidate.name = Validation.normalizeName(candidate.name);
+    let now = '';
+    try {
+      now = this.clock.now();
+    } catch (error) {
+      return OperationResult.failure<SpacePlan>(ErrorCode.WRITE_FAILED, '无法生成保存时间');
+    }
+    if (!Validation.isValidIsoTime(candidate.createdAt) || !Validation.isValidIsoTime(candidate.updatedAt)) {
+      return OperationResult.failure<SpacePlan>(ErrorCode.CORRUPT_DATA, '方案时间无效');
+    }
+    if (!Validation.isValidIsoTime(now)) {
+      return OperationResult.failure<SpacePlan>(ErrorCode.WRITE_FAILED, '保存时间无效');
+    }
+    candidate.updatedAt = new Date(Math.max(Date.parse(now), Date.parse(candidate.createdAt),
+      Date.parse(candidate.updatedAt))).toISOString();
+    try {
+      if (await this.store.exists(`${candidate.id}.json`)) {
+        const previous = await this.load(candidate.id);
+        if (!previous.ok || previous.value === undefined) {
+          return OperationResult.failure<SpacePlan>(
+            previous.error === undefined ? ErrorCode.WRITE_FAILED : previous.error.code,
+            previous.error === undefined ? '无法确认原方案数据' : previous.error.message);
+        }
+        candidate.updatedAt = new Date(Math.max(Date.parse(candidate.updatedAt),
+          Date.parse(previous.value.updatedAt))).toISOString();
+      }
+    } catch (error) {
+      return OperationResult.failure<SpacePlan>(ErrorCode.WRITE_FAILED, '无法确认原方案数据');
+    }
     const encoded = PlanCodec.encode(candidate);
     if (!encoded.ok || encoded.value === undefined) {
       return OperationResult.failure<SpacePlan>(

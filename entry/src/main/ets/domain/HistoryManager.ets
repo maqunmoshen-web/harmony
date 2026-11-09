@@ -4,8 +4,13 @@ export class HistoryManager {
   private undoStack: HistoryEntry[] = [];
   private redoStack: HistoryEntry[] = [];
 
+  private copy(entry: HistoryEntry): HistoryEntry {
+    return new HistoryEntry(entry.label, entry.before.clone(), entry.after.clone(),
+      entry.selectedBefore, entry.selectedAfter);
+  }
+
   push(entry: HistoryEntry): void {
-    this.undoStack.push(entry);
+    this.undoStack.push(this.copy(entry));
     if (this.undoStack.length > SpaceConstants.HISTORY_LIMIT) {
       this.undoStack.shift();
     }
@@ -18,7 +23,7 @@ export class HistoryManager {
       return undefined;
     }
     this.redoStack.push(entry);
-    return entry;
+    return this.copy(entry);
   }
 
   redo(): HistoryEntry | undefined {
@@ -27,7 +32,7 @@ export class HistoryManager {
       return undefined;
     }
     this.undoStack.push(entry);
-    return entry;
+    return this.copy(entry);
   }
 
   canUndo(): boolean {

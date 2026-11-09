@@ -5,8 +5,9 @@
  * The pure ArkTS modules under entry/src/main/ets have no ArkUI or @kit imports,
  * so they can be transpiled with the TypeScript compiler bundled with DevEco
  * Studio and executed on Node. This keeps the business rules under real test
- * without a device. UI rendering itself is verified by the DevEco build, not
- * claimed here.
+ * without a device. Canvas drawing commands are checked with a recording
+ * context; ArkUI source is compiled by the DevEco build. Device visuals and
+ * native gestures still require a connected device.
  */
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -45,13 +46,21 @@ const modules = [
   'domain/LayoutValidator.ets',
   'domain/HistoryManager.ets',
   'domain/EditorEngine.ets',
-  'domain/Validation.ets',
+  'state/EditorStore.ets',
   'platform/Ids.ets',
+  'platform/FrameScheduler.ets',
+  'theme/Tokens.ets',
+  'render/ItemGlyph.ets',
+  'render/SceneRenderer.ets',
+  'render/PreviewRenderer.ets',
+  'render/InputAdapter.ets',
   'repository/PlanStore.ets',
   'repository/PlanCodec.ets',
   'repository/PlanRepository.ets',
-].filter((file) => existsSync(path.join(sourceRoot, file)));
+];
 
+// Keep cleanup inside this repository's fixed scratch directory.
+if (path.dirname(outputRoot) !== here) throw new Error('Unsafe test output path');
 rmSync(outputRoot, { recursive: true, force: true });
 for (const relative of modules) {
   const source = readFileSync(path.join(sourceRoot, relative), 'utf8');
@@ -61,8 +70,13 @@ for (const relative of modules) {
       target: ts.ScriptTarget.ES2020,
       esModuleInterop: true,
     },
+    reportDiagnostics: true,
     fileName: relative.replace(/\.ets$/, '.ts'),
   });
+  const diagnostics = (result.diagnostics ?? []).filter((d) => d.category === ts.DiagnosticCategory.Error);
+  if (diagnostics.length) {
+    throw new Error(`${relative}: ${diagnostics.map((d) => ts.flattenDiagnosticMessageText(d.messageText, '\n')).join('\n')}`);
+  }
   const output = path.join(outputRoot, relative.replace(/\.ets$/, '.js'));
   mkdirSync(path.dirname(output), { recursive: true });
   writeFileSync(output, result.outputText, 'utf8');
@@ -70,3 +84,7 @@ for (const relative of modules) {
 
 process.env.DOMAIN_TMP = outputRoot;
 await import(pathToFileURL(path.join(here, 'domain.test.mjs')).href);
+await import(pathToFileURL(path.join(here, 'models.test.mjs')).href);
+await import(pathToFileURL(path.join(here, 'editor.test.mjs')).href);
+await import(pathToFileURL(path.join(here, 'canvas.test.mjs')).href);
+await import(pathToFileURL(path.join(here, 'integration.test.mjs')).href);

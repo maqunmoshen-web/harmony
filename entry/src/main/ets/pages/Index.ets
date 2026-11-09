@@ -1,9 +1,9 @@
-import { EditorViewState, PlanSummary, SpacePlan } from '../model/SpacePlan';
+import { EditorViewState, PlanSummary, SpaceConstants } from '../model/SpacePlan';
 import { OperationResult } from '../model/Errors';
-import { EditorEngine } from '../domain/EditorEngine';
+import { EditorStore } from '../state/EditorStore';
 import { PlanRepository } from '../repository/PlanRepository';
 import { FilePlanStore } from '../platform/FileStore';
-import { Clock, IdSource, SystemClock, SystemIdSource } from '../platform/Ids';
+import { Clock, SystemClock, SystemIdSource, UniqueIdSource } from '../platform/Ids';
 import { TemplateCatalog } from '../catalog/TemplateCatalog';
 import { AppColors, AppMotion } from '../theme/Tokens';
 import { Formatter } from '../utils/Format';
@@ -31,13 +31,62 @@ struct Index {
   @State toastMessage: string = '';
   @State toastKind: string = 'success';
   @State exitAfterSave: boolean = false;
+  @State pageActive: boolean = true;
   private repository: PlanRepository | undefined = undefined;
-  private engine: EditorEngine | undefined = undefined;
+  private engine: EditorStore | undefined = undefined;
   private clock: Clock = new SystemClock();
-  private ids: IdSource = new SystemIdSource();
+  private ids: UniqueIdSource = new UniqueIdSource(new SystemIdSource());
   private toastTimer: number = -1;
+  private navigationTimer: number = -1;
+  private unsubscribeEditor: (() => void) | undefined = undefined;
+  private disposed: boolean = false;
+  private loadRevision: number = 0;
+  private openRevision: number = 0;
+
+  onPageShow(): void {
+    this.pageActive = true;
+  }
+
+  onPageHide(): void {
+    this.pageActive = false;
+    this.engine?.cancelDrag();
+  }
+
+  aboutToDisappear(): void {
+    this.disposed = true;
+    this.pageActive = false;
+    this.loadRevision += 1;
+    this.openRevision += 1;
+    if (this.navigationTimer >= 0) {
+      clearTimeout(this.navigationTimer);
+    }
+    if (this.toastTimer >= 0) {
+      clearTimeout(this.toastTimer);
+    }
+    this.detachEditor();
+  }
+
+  private detachEditor(): void {
+    if (this.unsubscribeEditor !== undefined) {
+      this.unsubscribeEditor();
+      this.unsubscribeEditor = undefined;
+    }
+    this.engine?.dispose();
+    this.engine = undefined;
+  }
+
+  private attachEditor(store: EditorStore): void {
+    this.detachEditor();
+    this.engine = store;
+    this.unsubscribeEditor = store.subscribe((view: EditorViewState) => {
+      if (!this.disposed && this.engine === store) {
+        this.editorView = view;
+      }
+    });
+  }
 
   aboutToAppear(): void {
+    this.disposed = false;
     const dir = AppStorage.get<string>('filesDir');
     if (dir === undefined) {
       this.loading = false;
@@ -75,9 +124,14 @@ struct Index {
       return;
     }
     this.loading = true;
+    const revision = ++this.loadRevision;
     const result = await this.repository.list();
+    if (this.disposed || revision !== this.loadRevision) {
+      return;
+    }
     if (result.ok && result.value !== undefined) {
       this.plans = result.value.plans;
+      this.ids.reserve(result.value.existingIds);
       this.warnings = result.value.warnings;
       this.storageError = '';
     } else {
@@ -87,11 +141,18 @@ struct Index {
   }
 
   private go(next: string): void {
+    if (this.disposed) {
+      return;
+    }
+    if (this.navigationTimer >= 0) {
+      clearTimeout(this.navigationTimer);
+    }
     animateTo({ duration: 130, curve: Curve.EaseIn }, () => {
       this.screenOpacity = 0;
       this.screenShift = -10;
     });
-    setTimeout(() => {
+    this.navigationTimer = setTimeout(() => {
+      this.navigationTimer = -1;
       this.screen = next;
       this.screenShift = 14;
       this.screenOpacity = 0;
@@ -114,13 +175,11 @@ struct Index {
     }, 2300);
   }
 
-  private applyView(result: OperationResult<EditorViewState>): void {
-    if (result.ok && result.value !== undefined) {
-      this.editorView = result.value;
-    }
-  }
-
   private openTemplatePicker(): void {
+    if (this.engine?.isSaving()) {
+      return;
+    }
+    this.openRevision += 1;
     this.selectedTemplateId = '';
     this.go('template');
   }
@@ -130,36 +189,42 @@ struct Index {
   }
 
   private createPlan(): void {
-    if (this.selectedTemplateId.length === 0) {
+    if (this.selectedTemplateId.length === 0 || this.engine?.isSaving()) {
       return;
     }
-    const created = EditorEngine.create(this.selectedTemplateId, this.clock, this.ids);
+    if (this.loading || this.storageError.length > 0) {
+      this.showToast(this.loading ? '正在读取本地方案，请稍候' : '请返回首页重试读取本地方案', 'error');
+      return;
+    }
+    const created = EditorStore.create(this.selectedTemplateId, this.clock, this.ids);
     if (!created.ok || created.value === undefined) {
       this.showToast('无法创建方案', 'error');
       return;
     }
-    this.engine = created.value;
-    this.editorView = created.value.view();
+    this.attachEditor(created.value);
     this.saveInitialName = '';
     this.go('editor');
   }
 
   private async openPlan(planId: string): Promise<void> {
-    if (this.repository === undefined) {
+    if (this.repository === undefined || this.engine?.isSaving() || this.loading) {
       return;
     }
+    const revision = ++this.openRevision;
     const loaded = await this.repository.load(planId);
+    if (this.disposed || revision !== this.openRevision || this.screen !== 'home') {
+      return;
+    }
     if (!loaded.ok || loaded.value === undefined) {
       this.storageError = loaded.error === undefined ? '无法打开方案' : loaded.error.message;
       return;
     }
-    const opened = EditorEngine.open(loaded.value, this.clock, this.ids);
+    const opened = EditorStore.open(loaded.value, this.clock, this.ids);
     if (!opened.ok || opened.value === undefined) {
       this.storageError = '方案无法编辑';
       return;
     }
-    this.engine = opened.value;
-    this.editorView = opened.value.view();
+    this.attachEditor(opened.value);
     this.saveInitialName = loaded.value.name;
     this.go('editor');
   }
@@ -169,6 +234,7 @@ struct Index {
       this.showToast('正在保存，请稍候', 'success');
       return;
     }
+    this.engine?.cancelDrag();
     if (this.editorView.isDirty) {
       this.unsavedVisible = true;
       return;
@@ -177,10 +243,10 @@ struct Index {
   }
 
   private leaveEditor(): void {
-    if (this.engine !== undefined) {
-      this.engine.dispose();
-      this.engine = undefined;
+    if (this.engine?.isSaving()) {
+      return;
     }
+    this.detachEditor();
     this.unsavedVisible = false;
     this.saveVisible = false;
     this.saveError = '';
@@ -190,7 +256,7 @@ struct Index {
   }
 
   private openSave(): void {
-    if (this.engine === undefined) {
+    if (this.engine === undefined || !this.engine.isEditable() || this.saveBusy) {
       return;
     }
     const template = TemplateCatalog.find(this.editorView.plan.templateId);
@@ -215,35 +281,47 @@ struct Index {
   }
 
   private async confirmSave(rawName: string): Promise<void> {
+    if (this.saveBusy || this.disposed) {
+      return;
+    }
     if (this.engine === undefined || this.repository === undefined) {
       this.saveError = '本地存储尚未就绪';
       return;
     }
-    const prepared = this.engine.prepareSave(rawName);
+    const store = this.engine;
+    if (!store.isEditable()) {
+      return;
+    }
+    const prepared = store.prepareSave(rawName);
     if (!prepared.ok || prepared.value === undefined) {
       this.saveError = prepared.error === undefined ? '名称不合法' : prepared.error.message;
       return;
     }
     this.saveError = '';
+    if (!store.beginSave()) {
+      return;
+    }
     this.saveBusy = true;
-    this.engine.beginSave();
-    this.editorView = this.engine.view();
     const saved = await this.repository.save(prepared.value);
+    if (this.disposed || this.engine !== store) {
+      return;
+    }
     if (saved.ok && saved.value !== undefined) {
-      this.engine.acceptSave(saved.value);
-      this.editorView = this.engine.view();
+      store.acceptSave(saved.value);
       this.saveBusy = false;
       this.saveVisible = false;
       this.saveError = '';
       this.showToast('已保存', 'success');
       await this.reloadPlans();
+      if (this.disposed || this.engine !== store) {
+        return;
+      }
       if (this.exitAfterSave) {
         this.exitAfterSave = false;
         this.leaveEditor();
       }
     } else {
-      this.engine.failSave();
-      this.editorView = this.engine.view();
+      store.failSave();
       this.saveBusy = false;
       this.saveError = saved.error === undefined ? '保存失败' : saved.error.message;
       this.showToast('保存失败，布局仍保留', 'error');
@@ -264,7 +342,10 @@ struct Index {
     if (this.engine === undefined) {
       return;
     }
-    this.applyView(command());
+    const result = command();
+    if (!result.ok && result.error !== undefined) {
+      this.showToast(result.error.message, 'error');
+    }
   }
 
   @Builder
@@ -306,6 +387,7 @@ struct Index {
   editorScreen() {
     EditorScreen({
       view: this.editorView,
+      active: this.pageActive,
       saveVisible: this.saveVisible,
       saveBusy: this.saveBusy,
       saveError: this.saveError,
@@ -360,7 +442,7 @@ struct Index {
           const item = this.engine?.selectedItem();
           return this.engine === undefined || item === undefined
             ? OperationResult.success(this.editorView)
-            : this.engine.scaleBy(item.id, -0.1);
+            : this.engine.scaleBy(item.id, -SpaceConstants.SCALE_STEP);
         });
       },
       onScaleIn: () => {
@@ -368,7 +450,7 @@ struct Index {
           const item = this.engine?.selectedItem();
           return this.engine === undefined || item === undefined
             ? OperationResult.success(this.editorView)
-            : this.engine.scaleBy(item.id, 0.1);
+            : this.engine.scaleBy(item.id, SpaceConstants.SCALE_STEP);
         });
       },
       onRotate: () => {

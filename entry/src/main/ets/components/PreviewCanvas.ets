@@ -1,7 +1,8 @@
 import { PlacedItem, SpacePlan } from '../model/SpacePlan';
 import { TemplateCatalog } from '../catalog/TemplateCatalog';
 import { Viewport } from '../domain/Geometry';
-import { SceneRenderer } from '../render/SceneRenderer';
+import { PreviewRenderer } from '../render/PreviewRenderer';
+import { FrameScheduler } from '../platform/FrameScheduler';
 
 @Component
 export struct PreviewCanvas {
@@ -13,15 +14,34 @@ export struct PreviewCanvas {
   private settings: RenderingContextSettings = new RenderingContextSettings(true);
   private context: CanvasRenderingContext2D = new CanvasRenderingContext2D(this.settings);
   private ready: boolean = false;
+  private visible: boolean = true;
+  private mounted: boolean = true;
+  private scheduler: FrameScheduler = new FrameScheduler();
+
+  aboutToAppear(): void {
+    this.mounted = true;
+    this.scheduler = new FrameScheduler();
+    this.scheduler.setActive(this.visible);
+    this.scheduleDraw();
+  }
+
+  aboutToDisappear(): void {
+    this.mounted = false;
+    this.ready = false;
+    this.scheduler.dispose();
+  }
 
   private scheduleDraw(): void {
     if (this.ready) {
-      this.draw();
+      this.scheduler.request(() => {
+        this.draw();
+      });
     }
   }
 
   private draw(): void {
-    if (!this.ready || this.canvasWidth <= 0 || this.canvasHeight <= 0) {
+    if (!this.ready || !this.mounted || !this.visible ||
+      this.canvasWidth <= 0 || this.canvasHeight <= 0) {
       return;
     }
     const template = TemplateCatalog.find(this.templateId);
@@ -29,7 +49,7 @@ export struct PreviewCanvas {
       return;
     }
     const viewport = Viewport.fit(template, this.canvasWidth, this.canvasHeight, 8);
-    SceneRenderer.draw(this.context, this.plan, template, viewport, '', [], true);
+    PreviewRenderer.draw(this.context, this.plan, template, viewport);
   }
 
   build() {
@@ -38,12 +58,19 @@ export struct PreviewCanvas {
       .height('100%')
       .onReady(() => {
         this.ready = true;
-        this.draw();
+        this.scheduleDraw();
       })
       .onAreaChange((oldValue: Area, newValue: Area) => {
         this.canvasWidth = Number(newValue.width);
         this.canvasHeight = Number(newValue.height);
-        this.draw();
+        this.scheduleDraw();
+      })
+      .onVisibleAreaChange([0], (isVisible: boolean, currentRatio: number) => {
+        this.visible = isVisible;
+        this.scheduler.setActive(this.mounted && isVisible);
+        if (isVisible) {
+          this.scheduleDraw();
+        }
       })
   }
 }

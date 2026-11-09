@@ -262,7 +262,7 @@ entry/src/main/ets/
 
 - `node tools/deveco-mcp.mjs build`：通过 DevEco MCP 调用 `build_project`，`assembleHap` 构建成功。
 - `node tools/deveco-mcp.mjs sync`：通过 DevEco MCP 调用 `project_sync` 成功。
-- `node tests/run-domain-tests.mjs`：27 项领域测试全部通过。
+- `node tests/run-domain-tests.mjs`：81 项业务与渲染契约测试全部通过；M-01～M-03 接入与边界处理已补齐，视觉设计保持原样。
 - 设计预览由 [`design/preview.html`](../../design/preview.html) 渲染为 [`design/preview.png`](../../design/preview.png)。
 
 未完成 / 未声明：

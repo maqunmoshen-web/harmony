@@ -1,5 +1,6 @@
 import { AppColors, AppMotion, AppRadius, AppText } from '../theme/Tokens';
 import { UiIcon } from './UiIcon';
+import { SpaceConstants } from '../model/SpacePlan';
 
 @Component
 struct ToolButton {
@@ -54,7 +55,7 @@ export struct EditorToolbar {
     Row() {
       ToolButton({
         kind: 'minus',
-        interactive: this.interactive && this.zoom > 0.51,
+        interactive: this.interactive && this.zoom > SpaceConstants.SCALE_MIN,
         onTap: () => {
           this.onScaleOut();
         }
@@ -69,7 +70,7 @@ export struct EditorToolbar {
 
       ToolButton({
         kind: 'plus',
-        interactive: this.interactive && this.zoom < 1.99,
+        interactive: this.interactive && this.zoom < SpaceConstants.SCALE_MAX,
         onTap: () => {
           this.onScaleIn();
         }

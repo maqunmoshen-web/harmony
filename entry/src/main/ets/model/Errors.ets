@@ -14,10 +14,12 @@ export class ErrorCode {
 export class AppError {
   code: string;
   message: string;
+  itemId?: string;
 
-  constructor(code: string, message: string) {
+  constructor(code: string, message: string, itemId?: string) {
     this.code = code;
     this.message = message;
+    this.itemId = itemId;
   }
 }
 

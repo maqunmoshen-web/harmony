@@ -1,13 +1,16 @@
 import { EditorViewState } from '../model/SpacePlan';
 import { TemplateCatalog } from '../catalog/TemplateCatalog';
-import { Geometry, Viewport } from '../domain/Geometry';
+import { Viewport } from '../domain/Geometry';
 import { SceneRenderer } from '../render/SceneRenderer';
+import { InputAdapter } from '../render/InputAdapter';
+import { FrameScheduler } from '../platform/FrameScheduler';
 import { AppColors } from '../theme/Tokens';
 
 @Component
 export struct LayoutCanvas {
   @Prop @Watch('onViewChanged') view: EditorViewState = EditorViewState.empty();
-  @Prop interactive: boolean = true;
+  @Prop @Watch('onInteractiveChanged') interactive: boolean = true;
+  @Prop @Watch('onActiveChanged') active: boolean = true;
   onSelect: (id: string) => void = () => {};
   onClearSelection: () => void = () => {};
   onItemDragStart: (id: string) => void = () => {};
@@ -24,9 +27,66 @@ export struct LayoutCanvas {
   private settings: RenderingContextSettings = new RenderingContextSettings(true);
   private context: CanvasRenderingContext2D = new CanvasRenderingContext2D(this.settings);
   private ready: boolean = false;
-  private downItemId: string = '';
-  private dragging: boolean = false;
-  private suppressClick: boolean = false;
+  private visible: boolean = true;
+  private mounted: boolean = true;
+  private input: InputAdapter = new InputAdapter();
+  private scheduler: FrameScheduler = new FrameScheduler();
+  private inputPlanId: string = '';
+  private inputTemplateId: string = '';
+  private rippleStartTimer: number = -1;
+  private rippleEndTimer: number = -1;
+
+  aboutToAppear(): void {
+    this.mounted = true;
+    this.scheduler = new FrameScheduler();
+    this.updateScheduling();
+  }
+
+  aboutToDisappear(): void {
+    this.mounted = false;
+    this.ready = false;
+    this.cancelInput();
+    this.clearRipple();
+    this.scheduler.dispose();
+  }
+
+  private canInput(): boolean {
+    return this.mounted && this.ready && this.visible && this.active &&
+      this.interactive && !this.view.isSaving && this.viewport().valid;
+  }
+
+  private updateScheduling(): void {
+    this.scheduler.setActive(this.mounted && this.visible && this.active);
+    this.scheduleDraw();
+  }
+
+  private onActiveChanged(): void {
+    if (!this.active) {
+      this.cancelInput();
+      this.clearRipple();
+    }
+    this.updateScheduling();
+  }
+
+  private onInteractiveChanged(): void {
+    if (!this.interactive) {
+      this.cancelInput();
+    }
+  }
+
+  private cancelInput(): void {
+    if (this.input.cancel()) {
+      this.onItemDragCancel();
+    }
+  }
+
+  private scheduleDraw(): void {
+    if (this.ready) {
+      this.scheduler.request(() => {
+        this.draw();
+      });
+    }
+  }
 
   private viewport(): Viewport {
     const template = TemplateCatalog.find(this.view.plan.templateId);
@@ -37,7 +97,8 @@ export struct LayoutCanvas {
   }
 
   private draw(): void {
-    if (!this.ready || this.canvasWidth <= 0 || this.canvasHeight <= 0) {
+    if (!this.ready || !this.mounted || !this.visible || !this.active ||
+      this.canvasWidth <= 0 || this.canvasHeight <= 0) {
       return;
     }
     const template = TemplateCatalog.find(this.view.plan.templateId);
@@ -50,32 +111,55 @@ export struct LayoutCanvas {
   }
 
   private onViewChanged(): void {
-    this.draw();
+    if (this.view.isSaving || (this.inputPlanId.length > 0 &&
+      (this.inputPlanId !== this.view.plan.id || this.inputTemplateId !== this.view.plan.templateId))) {
+      this.cancelInput();
+    }
+    this.scheduleDraw();
   }
 
-  private hitItem(x: number, y: number): string {
-    const viewport = this.viewport();
-    if (!viewport.valid) {
-      return '';
+  private updatePan(event: GestureEvent): boolean {
+    if (!this.canInput() || !this.input.isDragging()) {
+      this.cancelInput();
+      return false;
     }
-    const hit = Geometry.hitTest(this.view.plan.items,
-      viewport.toWorldX(x), viewport.toWorldY(y));
-    return hit === undefined ? '' : hit.id;
+    const delta = this.input.cumulativeDelta(event.offsetX, event.offsetY);
+    if (delta === undefined) {
+      this.cancelInput();
+      return false;
+    }
+    this.onItemDragUpdate(delta.x, delta.y);
+    return true;
+  }
+
+  private clearRipple(): void {
+    if (this.rippleStartTimer >= 0) {
+      clearTimeout(this.rippleStartTimer);
+    }
+    if (this.rippleEndTimer >= 0) {
+      clearTimeout(this.rippleEndTimer);
+    }
+    this.rippleStartTimer = -1;
+    this.rippleEndTimer = -1;
+    this.rippleVisible = false;
   }
 
   private showRipple(x: number, y: number): void {
+    this.clearRipple();
     this.rippleX = x;
     this.rippleY = y;
     this.rippleScale = 0.5;
     this.rippleOpacity = 0.75;
     this.rippleVisible = true;
-    setTimeout(() => {
+    this.rippleStartTimer = setTimeout(() => {
+      this.rippleStartTimer = -1;
       animateTo({ duration: 460, curve: Curve.EaseOut }, () => {
         this.rippleScale = 2.0;
         this.rippleOpacity = 0;
       });
     }, 16);
-    setTimeout(() => {
+    this.rippleEndTimer = setTimeout(() => {
+      this.rippleEndTimer = -1;
       this.rippleVisible = false;
     }, 500);
   }
@@ -87,78 +171,83 @@ export struct LayoutCanvas {
         .height('100%')
         .onReady(() => {
           this.ready = true;
-          this.draw();
+          this.scheduleDraw();
         })
         .onAreaChange((oldValue: Area, newValue: Area) => {
-          this.canvasWidth = Number(newValue.width);
-          this.canvasHeight = Number(newValue.height);
-          this.draw();
+          const width = Number(newValue.width);
+          const height = Number(newValue.height);
+          if (width !== this.canvasWidth || height !== this.canvasHeight) {
+            this.cancelInput();
+            this.canvasWidth = width;
+            this.canvasHeight = height;
+            this.scheduleDraw();
+          }
         })
         .onTouch((event: TouchEvent) => {
-          if (!this.interactive || event.touches.length === 0) {
+          if (event.type === TouchType.Cancel || event.touches.length > 1 || !this.canInput()) {
+            this.cancelInput();
             return;
           }
-          if (event.type === TouchType.Down) {
+          if (event.type === TouchType.Down && event.touches.length === 1) {
+            this.cancelInput();
             const point = event.touches[0];
-            this.downItemId = this.hitItem(point.x, point.y);
+            this.inputPlanId = this.view.plan.id;
+            this.inputTemplateId = this.view.plan.templateId;
+            this.input.pointerDown(this.view.plan.items, this.viewport(), point.x, point.y);
           }
         })
         .gesture(
           PanGesture({ fingers: 1, distance: 4 })
-            .onActionStart(() => {
-              if (!this.interactive) {
+            .onActionStart((event: GestureEvent) => {
+              if (!this.canInput()) {
+                this.cancelInput();
                 return;
               }
-              if (this.downItemId.length > 0) {
-                this.dragging = true;
-                this.suppressClick = true;
-                this.onItemDragStart(this.downItemId);
+              const itemId = this.input.beginPan();
+              if (itemId !== undefined) {
+                this.onItemDragStart(itemId);
+                this.updatePan(event);
               }
             })
             .onActionUpdate((event: GestureEvent) => {
-              if (!this.dragging) {
-                return;
-              }
-              const viewport = this.viewport();
-              if (!viewport.valid) {
-                return;
-              }
-              this.onItemDragUpdate(event.offsetX / viewport.scale, event.offsetY / viewport.scale);
+              this.updatePan(event);
             })
-            .onActionEnd(() => {
-              if (this.dragging) {
-                this.dragging = false;
+            .onActionEnd((event: GestureEvent) => {
+              if (this.updatePan(event) && this.input.endPan()) {
                 this.onItemDragEnd();
-                setTimeout(() => {
-                  this.suppressClick = false;
-                }, 80);
               }
             })
             .onActionCancel(() => {
-              if (this.dragging) {
-                this.dragging = false;
-                this.onItemDragCancel();
-                setTimeout(() => {
-                  this.suppressClick = false;
-                }, 80);
+              if (this.input.isDragging()) {
+                this.cancelInput();
               }
             })
         )
         .onClick((event: ClickEvent) => {
-          if (this.suppressClick) {
-            this.suppressClick = false;
+          if (!this.canInput()) {
             return;
           }
-          if (!this.interactive) {
+          const itemId = this.input.consumeTap();
+          if (itemId === undefined) {
             return;
           }
-          const itemId = this.hitItem(event.x, event.y);
           if (itemId.length > 0) {
             this.onSelect(itemId);
           } else {
             this.onClearSelection();
           }
           this.showRipple(event.x, event.y);
+        })
+        .onBlur(() => {
+          this.cancelInput();
+        })
+        .onVisibleAreaChange([0], (isVisible: boolean, currentRatio: number) => {
+          this.visible = isVisible;
+          if (!isVisible) {
+            this.cancelInput();
+            this.clearRipple();
+          }
+          this.updateScheduling();
         })
         .id('layout-canvas')
 

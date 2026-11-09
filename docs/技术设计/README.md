@@ -4,7 +4,7 @@
 | --- | --- |
 | 版本与日期 | V1.0 / 2026-11-09 |
 | 需求基线 | [软件需求说明书 V1.0](../软件需求说明书.md) |
-| 当前状态 | 前端与 M-01～M-03、M-05 的核心逻辑已实现于 `entry/`；`assembleHap` 构建通过，27 项领域测试通过；设备 UI 测试待执行 |
+| 当前状态 | 前端与 M-01～M-03、M-05 的核心逻辑已实现于 `entry/`；M-01～M-03 契约、状态订阅与手势边界已补齐；`assembleHap` 构建通过，81 项业务与渲染契约测试通过；设备 UI 测试待执行 |
 | 团队信息 | 姓名、GitHub 账号和实际人数继续保留空位，不代填 |
 
 > 前端视觉、页面结构、动效规范与实现验证记录见[前端设计说明](../前端设计/README.md)。
@@ -58,7 +58,7 @@ flowchart TD
 
 一次保存的数据流为：名称校验 → 锁定编辑并复制布局 → 仓储事务 → 成功提交文件 → 更新保存快照 → 解除锁定并刷新列表。失败路径不更新保存快照、不导航退出。
 
-## 4. 拟建工程目录
+## 4. 实际工程目录
 
 以下为前端与核心逻辑的实际源码落位；模型、目录、编辑器、几何检测、仓储与主要页面已实现并通过构建，设备 UI 测试与部分异常路径的实机验证仍需后续补齐。实际构建配置以工作区工程文件为准。
 
@@ -68,17 +68,18 @@ entry/src/main/ets/
   pages/Index.ets
   components/PlanCard.ets, LayoutCanvas.ets, ItemPalette.ets, EditorToolbar.ets
   components/SavePlanDialog.ets, UnsavedDialog.ets, ConflictBanner.ets
-  model/SpacePlan.ets, CatalogModels.ets, Errors.ets, EditorModels.ets
+  model/SpacePlan.ets, Errors.ets, Validation.ets
   catalog/TemplateCatalog.ets, ItemCatalog.ets
   domain/EditorEngine.ets, HistoryManager.ets, Geometry.ets, LayoutValidator.ets
-  state/EditorStore.ets, AppController.ets
-  render/SceneRenderer.ets, PreviewRenderer.ets, ViewportTransform.ets
+  state/EditorStore.ets           # Index.ets 协调导航与保存
+  render/SceneRenderer.ets, PreviewRenderer.ets, InputAdapter.ets, ItemGlyph.ets
+                                  # Viewport 在 domain/Geometry.ets
   repository/PlanRepository.ets, PlanCodec.ets
-  platform/FileStore.ets, Clock.ets, IdGenerator.ets, FrameScheduler.ets
+  platform/FileStore.ets, Ids.ets, FrameScheduler.ets
 entry/src/main/resources/        # 以工程生成目录为准
 entry/src/ohosTest/ets/test/      # 拟放置 Hypium 与 UI 测试
 docs/技术设计/                   # 本技术文档集
-tests/                          # 当前可运行的文档校验
+tests/                          # 模型、编辑器、画布契约、集成测试及文档校验
 ```
 
 ## 5. 跨模块固定约定

@@ -6,6 +6,33 @@ export interface IdSource {
   next(prefix: string): string;
 }
 
+/** One application-scoped source reserves loaded and newly allocated IDs. */
+export class UniqueIdSource implements IdSource {
+  private source: IdSource;
+  private reserved: Set<string> = new Set<string>();
+
+  constructor(source: IdSource) {
+    this.source = source;
+  }
+
+  reserve(existingIds: string[]): void {
+    for (let i = 0; i < existingIds.length; i++) {
+      this.reserved.add(existingIds[i]);
+    }
+  }
+
+  next(prefix: string): string {
+    for (let attempt = 0; attempt < 100; attempt++) {
+      const candidate = this.source.next(prefix);
+      if (!this.reserved.has(candidate)) {
+        this.reserved.add(candidate);
+        return candidate;
+      }
+    }
+    throw new Error('无法生成唯一 ID');
+  }
+}
+
 export class SystemClock implements Clock {
   now(): string {
     return new Date().toISOString();

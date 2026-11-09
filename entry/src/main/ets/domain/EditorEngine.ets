@@ -39,12 +39,16 @@ export class EditorEngine {
   private dragStartX: number = 0;
   private dragStartY: number = 0;
   private dragItemId: string = '';
+  private usedItemIds: string[] = [];
 
   private constructor(plan: SpacePlan, template: SpaceTemplate, clock: Clock, ids: IdSource) {
     this.plan = plan;
     this.template = template;
     this.clock = clock;
     this.ids = ids;
+    for (let i = 0; i < plan.items.length; i++) {
+      this.usedItemIds.push(plan.items[i].id);
+    }
   }
 
   static create(templateId: string, clock: Clock, ids: IdSource): OperationResult<EditorEngine> {
@@ -52,8 +56,18 @@ export class EditorEngine {
     if (template === undefined) {
       return OperationResult.failure<EditorEngine>(ErrorCode.UNKNOWN_TEMPLATE, '未找到该空间模板');
     }
-    const now = clock.now();
-    const plan = new SpacePlan(SpaceConstants.SCHEMA_VERSION, ids.next('plan'), '',
+    let now = '';
+    let planId = '';
+    try {
+      now = clock.now();
+      planId = ids.next('plan');
+    } catch (_) {
+      return OperationResult.failure<EditorEngine>(ErrorCode.CORRUPT_DATA, '无法生成方案标识或时间');
+    }
+    if (!Validation.isValidPlanId(planId) || !Validation.isValidIsoTime(now)) {
+      return OperationResult.failure<EditorEngine>(ErrorCode.CORRUPT_DATA, '无法生成有效的方案标识或时间');
+    }
+    const plan = new SpacePlan(SpaceConstants.SCHEMA_VERSION, planId, '',
       templateId, [], now, now);
     return OperationResult.success(new EditorEngine(plan, template, clock, ids));
   }
@@ -69,7 +83,9 @@ export class EditorEngine {
   }
 
   templateInfo(): SpaceTemplate {
-    return this.template;
+    const template = TemplateCatalog.find(this.template.id);
+    return template === undefined ? new SpaceTemplate(this.template.id, this.template.name,
+      this.template.width, this.template.height, this.template.backgroundKey, this.template.caption) : template;
   }
 
   currentPlan(): SpacePlan {
@@ -77,26 +93,34 @@ export class EditorEngine {
   }
 
   selectedItem(): PlacedItem | undefined {
-    return this.findItem(this.selectedId);
+    return this.findItem(this.selectedId)?.clone();
   }
 
   canUndo(): boolean {
-    return this.history.canUndo();
+    return this.isEditable() && this.history.canUndo();
   }
 
   canRedo(): boolean {
-    return this.history.canRedo();
+    return this.isEditable() && this.history.canRedo();
   }
 
   isSaving(): boolean {
     return this.phase === EditorPhase.SAVING;
   }
 
+  isDragging(): boolean {
+    return this.phase === EditorPhase.DRAGGING;
+  }
+
+  isEditable(): boolean {
+    return this.phase === EditorPhase.READY;
+  }
+
   view(): EditorViewState {
     const conflicts = LayoutValidator.check(this.template, this.plan.items);
-    return new EditorViewState(this.plan.clone(), this.selectedId, this.history.canUndo(),
-      this.history.canRedo(), this.computeDirty(), this.phase === EditorPhase.SAVING,
-      conflicts, this.revision);
+    return new EditorViewState(this.plan.clone(), this.selectedId, this.canUndo(),
+      this.canRedo(), this.computeDirty(), this.phase === EditorPhase.SAVING,
+      conflicts, this.revision, this.isDragging());
   }
 
   private findItem(itemId: string): PlacedItem | undefined {
@@ -157,26 +181,42 @@ export class EditorEngine {
 
   add(typeId: string): OperationResult<EditorViewState> {
     if (this.phase !== EditorPhase.READY) {
-      return OperationResult.failure<EditorViewState>(ErrorCode.INVALID_TRANSFORM, '当前状态不可编辑');
+      return OperationResult.success(this.view());
     }
     const type = ItemCatalog.find(typeId);
     if (type === undefined) {
       return OperationResult.failure<EditorViewState>(ErrorCode.UNKNOWN_ITEM_TYPE, '未找到该物件类型');
     }
-    const item = new PlacedItem(this.ids.next('item'), type.id, this.template.width / 2,
+    let itemId = '';
+    try {
+      for (let attempt = 0; attempt < 64; attempt++) {
+        const candidate = this.ids.next('item');
+        if (Validation.isValidPlanId(candidate) && this.usedItemIds.indexOf(candidate) < 0) {
+          itemId = candidate;
+          break;
+        }
+      }
+    } catch (_) {
+      return OperationResult.failure<EditorViewState>(ErrorCode.CORRUPT_DATA, '无法生成物件标识');
+    }
+    if (itemId.length === 0) {
+      return OperationResult.failure<EditorViewState>(ErrorCode.CORRUPT_DATA, '无法生成唯一的物件标识');
+    }
+    const item = new PlacedItem(itemId, type.id, this.template.width / 2,
       this.template.height / 2, type.baseWidth, type.baseHeight, 1.0, 0);
     const next = this.plan.clone();
     next.items.push(item);
-    this.selectedId = item.id;
+    this.usedItemIds.push(item.id);
     const view = this.commit(`添加${type.name}`, next, item.id);
     return OperationResult.success(view);
   }
 
   select(itemId: string): OperationResult<EditorViewState> {
-    if (itemId.length === 0) {
-      this.selectedId = '';
-      this.nextRevision();
+    if (!this.isEditable()) {
       return OperationResult.success(this.view());
+    }
+    if (itemId.length === 0) {
+      return this.clearSelection();
     }
     if (this.findItem(itemId) === undefined) {
       return OperationResult.failure<EditorViewState>(ErrorCode.ITEM_NOT_FOUND, '物件不存在');
@@ -189,6 +229,9 @@ export class EditorEngine {
   }
 
   clearSelection(): OperationResult<EditorViewState> {
+    if (!this.isEditable()) {
+      return OperationResult.success(this.view());
+    }
     if (this.selectedId.length > 0) {
       this.selectedId = '';
       this.nextRevision();
@@ -198,7 +241,7 @@ export class EditorEngine {
 
   move(itemId: string, x: number, y: number): OperationResult<EditorViewState> {
     if (this.phase !== EditorPhase.READY) {
-      return OperationResult.failure<EditorViewState>(ErrorCode.INVALID_TRANSFORM, '当前状态不可编辑');
+      return OperationResult.success(this.view());
     }
     if (!Validation.isFiniteNumber(x) || !Validation.isFiniteNumber(y)) {
       return OperationResult.failure<EditorViewState>(ErrorCode.INVALID_TRANSFORM, '坐标必须为有效数值');
@@ -220,7 +263,7 @@ export class EditorEngine {
 
   transform(itemId: string, scale: number, rotation: number): OperationResult<EditorViewState> {
     if (this.phase !== EditorPhase.READY) {
-      return OperationResult.failure<EditorViewState>(ErrorCode.INVALID_TRANSFORM, '当前状态不可编辑');
+      return OperationResult.success(this.view());
     }
     if (!Validation.isValidScale(scale) || !Validation.isValidRotation(rotation)) {
       return OperationResult.failure<EditorViewState>(ErrorCode.INVALID_TRANSFORM, '缩放或角度超出允许范围');
@@ -240,20 +283,32 @@ export class EditorEngine {
   }
 
   rotate(itemId: string, delta: number): OperationResult<EditorViewState> {
+    if (!this.isEditable()) {
+      return OperationResult.success(this.view());
+    }
+    if (!Validation.isFiniteNumber(delta) || delta % 90 !== 0) {
+      return OperationResult.failure<EditorViewState>(ErrorCode.INVALID_TRANSFORM, '旋转增量必须为 90 度的整数倍');
+    }
     const item = this.findItem(itemId);
     if (item === undefined) {
       return OperationResult.failure<EditorViewState>(ErrorCode.ITEM_NOT_FOUND, '物件不存在');
     }
-    const nextRotation = (item.rotation + delta + 360) % 360;
+    const nextRotation = ((item.rotation + delta) % 360 + 360) % 360;
     return this.transform(itemId, item.scale, nextRotation);
   }
 
   scaleBy(itemId: string, delta: number): OperationResult<EditorViewState> {
+    if (!this.isEditable()) {
+      return OperationResult.success(this.view());
+    }
+    if (!Validation.isFiniteNumber(delta)) {
+      return OperationResult.failure<EditorViewState>(ErrorCode.INVALID_TRANSFORM, '缩放增量必须为有效数值');
+    }
     const item = this.findItem(itemId);
     if (item === undefined) {
       return OperationResult.failure<EditorViewState>(ErrorCode.ITEM_NOT_FOUND, '物件不存在');
     }
-    const stepped = Math.round((item.scale + delta) * 10) / 10;
+    const stepped = Math.round((item.scale + delta) * 1000000000000) / 1000000000000;
     const clamped = Math.min(Math.max(stepped, SpaceConstants.SCALE_MIN), SpaceConstants.SCALE_MAX);
     return this.transform(itemId, clamped, item.rotation);
   }
@@ -276,7 +331,7 @@ export class EditorEngine {
 
   remove(itemId: string): OperationResult<EditorViewState> {
     if (this.phase !== EditorPhase.READY) {
-      return OperationResult.failure<EditorViewState>(ErrorCode.INVALID_TRANSFORM, '当前状态不可编辑');
+      return OperationResult.success(this.view());
     }
     const index = this.itemIndex(itemId);
     if (index < 0) {
@@ -284,8 +339,8 @@ export class EditorEngine {
     }
     const next = this.plan.clone();
     next.items.splice(index, 1);
-    this.selectedId = '';
-    return OperationResult.success(this.commit('删除物件', next, ''));
+    const nextSelected = this.selectedId === itemId ? '' : this.selectedId;
+    return OperationResult.success(this.commit('删除物件', next, nextSelected));
   }
 
   undo(): OperationResult<EditorViewState> {
@@ -326,7 +381,7 @@ export class EditorEngine {
 
   beginDrag(itemId: string): OperationResult<EditorViewState> {
     if (this.phase !== EditorPhase.READY) {
-      return OperationResult.failure<EditorViewState>(ErrorCode.INVALID_TRANSFORM, '当前状态不可编辑');
+      return OperationResult.success(this.view());
     }
     const item = this.findItem(itemId);
     if (item === undefined) {
@@ -347,7 +402,14 @@ export class EditorEngine {
     if (this.phase !== EditorPhase.DRAGGING) {
       return OperationResult.success(this.view());
     }
+    if (!Validation.isFiniteNumber(deltaX) || !Validation.isFiniteNumber(deltaY)) {
+      return OperationResult.failure<EditorViewState>(ErrorCode.INVALID_TRANSFORM, '拖动位移必须为有效数值');
+    }
     const clamped = Geometry.clampCenter(this.template, this.dragStartX + deltaX, this.dragStartY + deltaY);
+    const current = this.findItem(this.dragItemId);
+    if (current !== undefined && current.x === clamped.x && current.y === clamped.y) {
+      return OperationResult.success(this.view());
+    }
     const next = this.plan.clone();
     for (let i = 0; i < next.items.length; i++) {
       if (next.items[i].id === this.dragItemId) {
@@ -372,9 +434,10 @@ export class EditorEngine {
       const after = new LayoutSnapshot(this.plan.templateId, this.plan.items);
       this.history.push(new HistoryEntry('拖动物件', this.dragStart, after,
         this.dragSelectedBefore, this.selectedId));
-      this.nextRevision();
     }
     this.dragStart = undefined;
+    this.dragItemId = '';
+    this.nextRevision();
     return OperationResult.success(this.view());
   }
 
@@ -392,6 +455,7 @@ export class EditorEngine {
     this.selectedId = this.dragSelectedBefore;
     this.phase = EditorPhase.READY;
     this.dragStart = undefined;
+    this.dragItemId = '';
     this.nextRevision();
     return OperationResult.success(this.view());
   }
@@ -406,38 +470,73 @@ export class EditorEngine {
   }
 
   prepareSave(rawName: string): OperationResult<SpacePlan> {
+    if (!this.isEditable()) {
+      return OperationResult.failure<SpacePlan>(ErrorCode.INVALID_TRANSFORM, '当前状态不可保存');
+    }
     const name = Validation.normalizeName(rawName);
     if (!Validation.isValidName(name)) {
       return OperationResult.failure<SpacePlan>(ErrorCode.INVALID_NAME, '名称需为 1～30 个字符');
     }
     const candidate = this.plan.clone();
     candidate.name = name;
-    candidate.updatedAt = this.clock.now();
+    let now = '';
+    try {
+      now = this.clock.now();
+    } catch (_) {
+      return OperationResult.failure<SpacePlan>(ErrorCode.CORRUPT_DATA, '无法生成保存时间');
+    }
+    if (!Validation.isValidIsoTime(now)) {
+      return OperationResult.failure<SpacePlan>(ErrorCode.CORRUPT_DATA, '保存时间无效');
+    }
+    candidate.updatedAt = new Date(Math.max(Date.parse(now), Date.parse(candidate.createdAt),
+      Date.parse(candidate.updatedAt))).toISOString();
     return OperationResult.success(candidate);
   }
 
-  beginSave(): void {
-    if (this.phase === EditorPhase.SAVING) {
-      return;
+  beginSave(): boolean {
+    if (!this.isEditable()) {
+      return false;
     }
     this.phase = EditorPhase.SAVING;
     this.nextRevision();
+    return true;
   }
 
   acceptSave(savedPlan: SpacePlan): void {
-    this.plan = savedPlan.clone();
-    this.savedPlan = savedPlan.clone();
+    if (this.phase !== EditorPhase.SAVING || savedPlan.id !== this.plan.id ||
+      savedPlan.schemaVersion !== this.plan.schemaVersion || !Validation.isValidName(savedPlan.name) ||
+      !Validation.isValidIsoTime(savedPlan.createdAt) || !Validation.isValidIsoTime(savedPlan.updatedAt)) {
+      return;
+    }
+    const expected = this.plan.clone();
+    expected.name = savedPlan.name;
+    if (!this.sameLayout(expected, savedPlan) || savedPlan.createdAt !== this.plan.createdAt ||
+      Date.parse(savedPlan.updatedAt) < Date.parse(this.plan.updatedAt)) {
+      return;
+    }
+    this.plan.name = savedPlan.name;
+    this.plan.updatedAt = savedPlan.updatedAt;
+    this.savedPlan = this.plan.clone();
     this.phase = EditorPhase.READY;
     this.nextRevision();
   }
 
   failSave(): void {
+    if (this.phase !== EditorPhase.SAVING) {
+      return;
+    }
     this.phase = EditorPhase.READY;
     this.nextRevision();
   }
 
   dispose(): void {
+    if (this.phase === EditorPhase.DISPOSED) {
+      return;
+    }
+    this.cancelDrag();
     this.phase = EditorPhase.DISPOSED;
+    this.history.clear();
+    this.nextRevision();
   }
 
   conflicts(): Conflict[] {

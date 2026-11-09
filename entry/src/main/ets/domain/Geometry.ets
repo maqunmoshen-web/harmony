@@ -114,13 +114,19 @@ export class Viewport {
 
   static fit(template: SpaceTemplate, canvasWidth: number, canvasHeight: number,
     padding: number): Viewport {
+    if (!Number.isFinite(canvasWidth) || !Number.isFinite(canvasHeight) ||
+      !Number.isFinite(padding) || padding < 0 ||
+      !Number.isFinite(template.width) || !Number.isFinite(template.height) ||
+      template.width <= 0 || template.height <= 0) {
+      return new Viewport(0, 0, 0, 1, 0, 0, false);
+    }
     const usableWidth = canvasWidth - padding * 2;
     const usableHeight = canvasHeight - padding * 2;
     if (usableWidth <= 0 || usableHeight <= 0) {
       return new Viewport(canvasWidth, canvasHeight, padding, 1, 0, 0, false);
     }
     const scale = Math.min(usableWidth / template.width, usableHeight / template.height);
-    if (!(scale > 0) || scale === Number.POSITIVE_INFINITY) {
+    if (!(scale > 0) || !Number.isFinite(scale)) {
       return new Viewport(canvasWidth, canvasHeight, padding, 1, 0, 0, false);
     }
     const offsetX = (canvasWidth - template.width * scale) / 2;

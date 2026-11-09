@@ -53,6 +53,7 @@ struct CanvasIconButton {
 @Component
 export struct EditorScreen {
   @Prop view: EditorViewState = EditorViewState.empty();
+  @Prop active: boolean = true;
   @Prop saveVisible: boolean = false;
   @Prop saveBusy: boolean = false;
   @Prop saveError: string = '';
@@ -80,6 +81,11 @@ export struct EditorScreen {
   onContinueEditing: () => void = () => {};
   onDiscard: () => void = () => {};
   onSaveAndExit: () => void = () => {};
+
+  private canEdit(): boolean {
+    return this.active && !this.view.isSaving && !this.view.isDragging &&
+      !this.saveVisible && !this.unsavedVisible;
+  }
 
   private selectedItem(): PlacedItem | undefined {
     for (let i = 0; i < this.view.plan.items.length; i++) {
@@ -183,9 +189,9 @@ export struct EditorScreen {
       .padding({ left: 16, right: 16 })
       .borderRadius(AppRadius.pill)
       .backgroundColor(AppColors.ink)
-      .opacity(this.view.isSaving ? 0.55 : 1)
+      .opacity(this.canEdit() ? 1 : 0.55)
       .onClick(() => {
-        if (!this.view.isSaving) {
+        if (this.canEdit()) {
           this.onOpenSave();
         }
       })
@@ -200,7 +206,8 @@ export struct EditorScreen {
     Stack({ alignContent: Alignment.Top }) {
       LayoutCanvas({
         view: this.view,
-        interactive: !this.view.isSaving,
+        active: this.active,
+        interactive: this.active && !this.view.isSaving && !this.saveVisible && !this.unsavedVisible,
         onSelect: (id: string) => {
           this.onSelect(id);
         },
@@ -248,7 +255,7 @@ export struct EditorScreen {
         Row() {
           CanvasIconButton({
             kind: 'undo',
-            active: this.view.canUndo && !this.view.isSaving,
+            active: this.view.canUndo && this.canEdit(),
             onTap: () => {
               this.onUndo();
             }
@@ -259,7 +266,7 @@ export struct EditorScreen {
             .color(AppColors.line)
           CanvasIconButton({
             kind: 'redo',
-            active: this.view.canRedo && !this.view.isSaving,
+            active: this.view.canRedo && this.canEdit(),
             onTap: () => {
               this.onRedo();
             }
@@ -316,7 +323,7 @@ export struct EditorScreen {
         Row() {
           EditorToolbar({
             zoom: this.selectedItem()?.scale ?? 1,
-            interactive: !this.view.isSaving,
+            interactive: this.canEdit(),
             onScaleOut: () => {
               this.onScaleOut();
             },
@@ -350,7 +357,7 @@ export struct EditorScreen {
       }
 
       ItemPalette({
-        interactive: !this.view.isSaving,
+        interactive: this.canEdit(),
         onAdd: (typeId: string) => {
           this.onAdd(typeId);
         }

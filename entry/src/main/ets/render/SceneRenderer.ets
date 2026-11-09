@@ -10,7 +10,12 @@ export class SceneRenderer {
   static draw(ctx: CanvasRenderingContext2D, plan: SpacePlan, template: SpaceTemplate,
     viewport: Viewport, selectedId: string, conflicts: Conflict[], preview: boolean): void {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, viewport.canvasWidth, viewport.canvasHeight);
+    ctx.globalAlpha = 1;
+    ctx.setLineDash([]);
+    if (Number.isFinite(viewport.canvasWidth) && Number.isFinite(viewport.canvasHeight) &&
+      viewport.canvasWidth > 0 && viewport.canvasHeight > 0) {
+      ctx.clearRect(0, 0, viewport.canvasWidth, viewport.canvasHeight);
+    }
     if (!viewport.valid) {
       return;
     }
