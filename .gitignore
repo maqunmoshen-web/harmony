@@ -1,0 +1,19 @@
+# HarmonyOS build outputs
+.hvigor/
+.idea/
+entry/build/
+entry/.preview/
+oh_modules/
+entry/oh_modules/
+*.hap
+*.hsp
+*.har
+build-log.txt
+local.properties
+
+# Test scratch
+tests/.tmp-domain/
+
+# OS
+Thumbs.db
+.DS_Store
