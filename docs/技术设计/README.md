@@ -2,9 +2,9 @@
 
 | 项目 | 内容 |
 | --- | --- |
-| 版本与日期 | V1.0 / 2026-11-09 |
+| 版本与日期 | V1.1 / 2026-11-10 |
 | 需求基线 | [软件需求说明书 V1.0](../软件需求说明书.md) |
-| 当前状态 | 前端与 M-01～M-06 的核心逻辑已实现于 `entry/`；已补齐稳定几何检测、备份事务恢复及 AppController 页面协调；`assembleHap` 构建通过，业务与组件契约测试通过；设备 UI 测试待执行 |
+| 当前状态 | M-01～M-06 核心实现与 138 项领域/契约测试已通过；M-07 已加入统一验证、独立设备测试 HAP 和三阶段恢复协调，模拟器已安装并启动主应用；设备验收逐项结果见[验收报告](../验收报告.md) |
 | 团队信息 | 姓名、GitHub 账号和实际人数继续保留空位，不代填 |
 
 > 前端视觉、页面结构、动效规范与实现验证记录见[前端设计说明](../前端设计/README.md)。
@@ -29,9 +29,9 @@
 
 | 环境项 | 约定 |
 | --- | --- |
-| DevEco Studio、SDK/API、签名配置 | 工具版本及签名：________；核对时 build-profile.json5 的目标与兼容 SDK 均为 5.0.5(17)，仍须同步、编译与设备验证 |
+| DevEco Studio、SDK/API、签名配置 | DevEco Studio 5.0.13.230；目标与兼容 SDK 均为 5.0.5(17)；主 HAP 未配置真机签名，已在本机模拟器安装运行 |
 | bundleName、EntryAbility 名称 | 核对时为 com.desk.spacestudio / EntryAbility；测试脚本从实际配置读取，变更时同步记录 |
-| 测试设备、系统版本 | ________；至少记录最终验收设备 |
+| 测试设备、系统版本 | Huawei_Phone，API 17，x86_64，hdc 127.0.0.1:5555；设备实测 OpenHarmony-5.0.5.165，配置 guest 标记 HarmonyOS 5.0.1.120(SP3) |
 | ArkUI 状态方案 | 首版采用 V1：页面持有 @State 快照，顶层替换；不混用 V1/V2 装饰器 |
 | 画布单位 | Canvas 默认 vp，领域数据使用逻辑单位；屏幕 px 输入在适配层换算一次 |
 | 运行依赖 | 核心闭环离线；不引入服务端、Web Canvas、npm 浏览器 API |
@@ -77,9 +77,14 @@ entry/src/main/ets/
   repository/PlanRepository.ets, PlanCodec.ets
   platform/FileStore.ets, Ids.ets, FrameScheduler.ets
 entry/src/main/resources/        # 以工程生成目录为准
-entry/src/ohosTest/ets/test/      # 拟放置 Hypium 与 UI 测试
+entry/src/ohosTest/ets/test/      # 核心、真实沙箱、UI、恢复与性能测试
+entry/src/ohosTest/ets/testrunner/OpenHarmonyTestRunner.ets
 docs/技术设计/                   # 本技术文档集
-tests/                          # 模型、编辑器、画布契约、集成测试及文档校验
+tests/                          # 领域/契约、交付工具测试及文档校验
+tools/verify.mjs                 # 集成检查和 JSON / Markdown 报告
+tools/device-tests.mjs           # 常规设备用例与真实运行结果判定
+tools/restart-recovery.mjs       # A/B/C 恢复阶段与宿主进程验证
+tools/merge-device-evidence.mjs  # 同设备证据校验与合并
 ```
 
 ## 5. 跨模块固定约定
@@ -118,3 +123,5 @@ pwsh -NoProfile -File ./tests/Validate-TechnicalDocs.ps1
 ```
 
 [技术文档校验脚本](../../tests/Validate-TechnicalDocs.ps1)核对模块完整性、本地链接、需求与接口引用以及参数表。上述命令仅验证文档；业务代码和设备测试的执行方法见[测试模块](07-测试集成与交付.md)。
+
+统一交付入口为 `node tools/verify.mjs`，输出每条命令、退出码、耗时与原始日志。设备证据缺项时总体状态保持 INCOMPLETE；`--strict` 会以非零退出码阻止把未完成验收当作成功。真实进程恢复由宿主单独执行 `node tools/restart-recovery.mjs --device 127.0.0.1:5555 --run`，不在恢复阶段重装应用。

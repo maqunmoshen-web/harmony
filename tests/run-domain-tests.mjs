@@ -50,6 +50,7 @@ const modules = [
   'state/AppController.ets',
   'platform/Ids.ets',
   'platform/FrameScheduler.ets',
+  'platform/PerformanceProbe.ets',
   'theme/Tokens.ets',
   'render/ItemGlyph.ets',
   'render/SceneRenderer.ets',
@@ -93,3 +94,4 @@ await import(pathToFileURL(path.join(here, 'geometry.test.mjs')).href);
 await import(pathToFileURL(path.join(here, 'persistence.test.mjs')).href);
 await import(pathToFileURL(path.join(here, 'app-controller.test.mjs')).href);
 await import(pathToFileURL(path.join(here, 'page-contract.test.mjs')).href);
+await import(pathToFileURL(path.join(here, 'performance-probe.test.mjs')).href);

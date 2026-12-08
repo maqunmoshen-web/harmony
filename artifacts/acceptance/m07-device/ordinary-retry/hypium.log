@@ -1,0 +1,374 @@
+{"file":"C:\\Program Files\\Huawei\\DevEco Studio\\sdk\\default\\openharmony\\toolchains\\hdc.exe","args":["-t","127.0.0.1:5555","shell","aa","test","-b","com.desk.spacestudio","-m","entry_test","-s","unittest","/ets/testrunner/OpenHarmonyTestRunner","-s","runTag","m07-device-mwa2dcsw","-s","timeout","300000"],"startedAt":"2026-11-10T02:21:29.156Z","finishedAt":"2026-11-10T02:23:27.413Z","durationMs":118258,"exitCode":0,"timedOut":false}
+
+STDOUT
+
+OHOS_REPORT_SUM: 7
+OHOS_REPORT_STATUS: class=SpaceStudioCore
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioCore
+OHOS_REPORT_STATUS: current=1
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=TC001_instances_selection_and_move_are_isolated
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioCore
+OHOS_REPORT_STATUS: current=1
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=TC001_instances_selection_and_move_are_isolated
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=5
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioCore
+OHOS_REPORT_STATUS: current=2
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=TC002_scale_limits_invalid_values_and_four_rotations
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioCore
+OHOS_REPORT_STATUS: current=2
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=TC002_scale_limits_invalid_values_and_four_rotations
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=2
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioCore
+OHOS_REPORT_STATUS: current=3
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=TC003_five_edit_types_undo_redo_and_branch
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioCore
+OHOS_REPORT_STATUS: current=3
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=TC003_five_edit_types_undo_redo_and_branch
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=4
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioCore
+OHOS_REPORT_STATUS: current=4
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=TC003_history_capacity_and_one_drag_transaction
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioCore
+OHOS_REPORT_STATUS: current=4
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=TC003_history_capacity_and_one_drag_transaction
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=9
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioCore
+OHOS_REPORT_STATUS: current=5
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=TC004_footprint_tolerance_threshold_and_unique_pairs
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioCore
+OHOS_REPORT_STATUS: current=5
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=TC004_footprint_tolerance_threshold_and_unique_pairs
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=3
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioCore
+OHOS_REPORT_STATUS: current=6
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=TC005_two_templates_six_types_and_independent_catalogs
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioCore
+OHOS_REPORT_STATUS: current=6
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=TC005_two_templates_six_types_and_independent_catalogs
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=7
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioCore
+OHOS_REPORT_STATUS: current=7
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=TC010_unicode_names_and_saved_snapshot
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioCore
+OHOS_REPORT_STATUS: current=7
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=TC010_unicode_names_and_saved_snapshot
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=1
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioCore
+OHOS_REPORT_STATUS: suiteconsuming=31
+
+
+OHOS_REPORT_SUM: 4
+OHOS_REPORT_STATUS: class=SpaceStudioRepository
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioRepository
+OHOS_REPORT_STATUS: current=8
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=TC006_real_sandbox_three_same_name_roundtrips_and_updates
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioRepository
+OHOS_REPORT_STATUS: current=8
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=TC006_real_sandbox_three_same_name_roundtrips_and_updates
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=23
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioRepository
+OHOS_REPORT_STATUS: current=9
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=TC007_real_sandbox_recovers_backup_and_preserves_corrupt_main
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioRepository
+OHOS_REPORT_STATUS: current=9
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=TC007_real_sandbox_recovers_backup_and_preserves_corrupt_main
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=10
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioRepository
+OHOS_REPORT_STATUS: current=10
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=TC007_failed_commit_rolls_back_and_queue_accepts_retry
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioRepository
+OHOS_REPORT_STATUS: current=10
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=TC007_failed_commit_rolls_back_and_queue_accepts_retry
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=3
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioRepository
+OHOS_REPORT_STATUS: current=11
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=TC008_real_sandbox_isolates_corruption_and_protects_future_versions
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioRepository
+OHOS_REPORT_STATUS: current=11
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=TC008_real_sandbox_isolates_corruption_and_protects_future_versions
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=12
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioRepository
+OHOS_REPORT_STATUS: suiteconsuming=48
+
+
+OHOS_REPORT_SUM: 4
+OHOS_REPORT_STATUS: class=SpaceStudioFlow
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioFlow
+OHOS_REPORT_STATUS: current=12
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=TC009_real_page_drag_transform_delete_history_save
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioFlow
+OHOS_REPORT_STATUS: current=12
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stack=    at required (entry/src/ohosTest/ets/test/UiSupport.ets:34:60)
+OHOS_REPORT_STATUS: stream=Error in TC009_real_page_drag_transform_delete_history_save, Missing component: save-confirm
+OHOS_REPORT_STATUS: test=TC009_real_page_drag_transform_delete_history_save
+OHOS_REPORT_STATUS_CODE: -1
+OHOS_REPORT_STATUS: consuming=30894
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioFlow
+OHOS_REPORT_STATUS: current=13
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=TC010_real_name_input_rejects_blank_and_31_codepoints
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioFlow
+OHOS_REPORT_STATUS: current=13
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stack=    at required (entry/src/ohosTest/ets/test/UiSupport.ets:34:60)
+OHOS_REPORT_STATUS: stream=Error in TC010_real_name_input_rejects_blank_and_31_codepoints, Missing component: save-confirm
+OHOS_REPORT_STATUS: test=TC010_real_name_input_rejects_blank_and_31_codepoints
+OHOS_REPORT_STATUS_CODE: -1
+OHOS_REPORT_STATUS: consuming=20244
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioFlow
+OHOS_REPORT_STATUS: current=14
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=TC012_real_leave_continue_discard_and_save
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioFlow
+OHOS_REPORT_STATUS: current=14
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stack=    at required (entry/src/ohosTest/ets/test/UiSupport.ets:34:60)
+OHOS_REPORT_STATUS: stream=Error in TC012_real_leave_continue_discard_and_save, Missing component: save-confirm
+OHOS_REPORT_STATUS: test=TC012_real_leave_continue_discard_and_save
+OHOS_REPORT_STATUS_CODE: -1
+OHOS_REPORT_STATUS: consuming=25540
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioFlow
+OHOS_REPORT_STATUS: current=15
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=TC012_injected_save_failure_preserves_session_on_device
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioFlow
+OHOS_REPORT_STATUS: current=15
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=TC012_injected_save_failure_preserves_session_on_device
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=1
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioFlow
+OHOS_REPORT_STATUS: suiteconsuming=76679
+
+
+OHOS_REPORT_SUM: 2
+OHOS_REPORT_STATUS: class=SpaceStudioPerformance
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioPerformance
+OHOS_REPORT_STATUS: current=16
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=NFR003_30_items_domain_drag_and_conflict_timings
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioPerformance
+OHOS_REPORT_STATUS: current=16
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=NFR003_30_items_domain_drag_and_conflict_timings
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=167
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioPerformance
+OHOS_REPORT_STATUS: current=17
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=NFR003_real_30_item_canvas_and_pan_submission_timings
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioPerformance
+OHOS_REPORT_STATUS: current=17
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=17
+OHOS_REPORT_STATUS: stack=    at AssertException (oh_modules/.ohpm/@ohos+hypium@1.0.18/oh_modules/@ohos/hypium/src/main/service.js:23:9)
+    at anonymous (oh_modules/.ohpm/@ohos+hypium@1.0.18/oh_modules/@ohos/hypium/src/main/service.js:1084:45)
+    at anonymous (entry/src/ohosTest/ets/test/Performance.test.ets:106:9)
+OHOS_REPORT_STATUS: stream=Error in NFR003_real_30_item_canvas_and_pan_submission_timings, expect false,  do not have  435
+OHOS_REPORT_STATUS: test=NFR003_real_30_item_canvas_and_pan_submission_timings
+OHOS_REPORT_STATUS_CODE: -2
+OHOS_REPORT_STATUS: consuming=40970
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioPerformance
+OHOS_REPORT_STATUS: suiteconsuming=41137
+
+
+OHOS_REPORT_RESULT: stream=Tests run: 17, Failure: 1, Error: 3, Pass: 13, Ignore: 0
+OHOS_REPORT_CODE: -1
+OHOS_REPORT_STATUS: taskconsuming=117895
+
+TestFinished-ResultCode: 0
+TestFinished-ResultMsg: your test finished!!!
+user test finished.
+
+STDERR

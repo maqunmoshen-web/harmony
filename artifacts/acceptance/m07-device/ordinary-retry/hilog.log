@@ -1,0 +1,6 @@
+{"file":"C:\\Program Files\\Huawei\\DevEco Studio\\sdk\\default\\openharmony\\toolchains\\hdc.exe","args":["-t","127.0.0.1:5555","shell","hilog","-x","-T","STUDIO_TEST"],"startedAt":"2026-11-10T02:23:27.415Z","finishedAt":"2026-11-10T02:23:27.504Z","durationMs":89,"exitCode":0,"timedOut":false}
+
+STDOUT
+11-10 10:22:46.985  7639  7639 I A00000/STUDIO_TEST: STUDIO_PERFORMANCE:{"itemCount":30,"units":"milliseconds","timer":"Date.now (1ms granularity; zero means below timer resolution)","scope":"device runtime domain: drag snapshot/conflicts; excludes UITest IPC and display latency","runTag":"m07-device-mwa2dcsw","coldAddMs":11,"drag":{"samples":60,"p50Ms":1,"p95Ms":2,"maxMs":2},"conflicts":{"samples":60,"p50Ms":1,"p95Ms":2,"maxMs":2}}
+
+STDERR

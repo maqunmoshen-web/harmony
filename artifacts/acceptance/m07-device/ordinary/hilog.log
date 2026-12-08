@@ -1,0 +1,9 @@
+{"file":"C:\\Program Files\\Huawei\\DevEco Studio\\sdk\\default\\openharmony\\toolchains\\hdc.exe","args":["-t","127.0.0.1:5555","shell","hilog","-x","-T","STUDIO_TEST"],"startedAt":"2026-11-10T02:17:12.876Z","finishedAt":"2026-11-10T02:17:12.973Z","durationMs":98,"exitCode":0,"timedOut":false}
+
+STDOUT
+11-10 10:11:52.609  5682  5682 I A00000/STUDIO_TEST: STUDIO_PERFORMANCE:{"itemCount":30,"units":"milliseconds","timer":"Date.now (1ms granularity; zero means below timer resolution)","scope":"device runtime domain: drag snapshot/conflicts; excludes UITest IPC and display latency","runTag":"manual","coldAddMs":17,"drag":{"samples":60,"p50Ms":1,"p95Ms":2,"maxMs":9},"conflicts":{"samples":60,"p50Ms":1,"p95Ms":2,"maxMs":2}}
+11-10 10:17:07.636  6664  6664 I A00000/STUDIO_TEST: STUDIO_UITEST_DAEMON_START:0
+11-10 10:17:07.939  6664  6664 I A00000/STUDIO_TEST: STUDIO_ARGS:{"keys":["-b","-m","-s runTag","-s timeout","-s unittest","moduleName"],"phase":"","runTag":"m07-device-mwa27qc1","classFilter":"","timeout":"300000"}
+11-10 10:17:12.768  6664  6664 I A00000/STUDIO_TEST: STUDIO_PERFORMANCE:{"itemCount":30,"units":"milliseconds","timer":"Date.now (1ms granularity; zero means below timer resolution)","scope":"device runtime domain: drag snapshot/conflicts; excludes UITest IPC and display latency","runTag":"m07-device-mwa27qc1","coldAddMs":19,"drag":{"samples":60,"p50Ms":1,"p95Ms":2,"maxMs":2},"conflicts":{"samples":60,"p50Ms":1,"p95Ms":1,"maxMs":2}}
+
+STDERR

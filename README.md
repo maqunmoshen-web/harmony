@@ -2,7 +2,7 @@
 
 面向宿舍与社团展位的二维空间布置 App。选择底图、添加物件、拖动 / 缩放 / 旋转、检查越界与重叠，并把可继续编辑的方案保存在本地。
 
-本仓库当前交付**前端界面与核心领域逻辑**：ArkTS / ArkUI 页面、Canvas 场景渲染、手势编辑、撤销重做、冲突检测、方案编解码与本地文件持久化。业务规则已有可执行测试；界面已在 DevEco Studio 的 HarmonyOS SDK 上通过 Hvigor 构建，但当前机器没有可用真机 / 模拟器，因此尚未执行设备 UI 自动化与进程重启验收。
+本仓库交付 ArkTS / ArkUI 应用、核心领域逻辑及 M-07 测试集成工具：Canvas 场景渲染、手势编辑、撤销重做、冲突检测、方案编解码与本地持久化均已接入。主 HAP 已通过 Hvigor 构建，并在本机 `Huawei_Phone` 模拟器安装、启动；设备自动化、真实进程恢复和性能的逐项结果见[验收报告](docs/验收报告.md)。
 
 ## 设计预览
 
@@ -39,6 +39,9 @@
 | 语言与框架 | ArkTS / ArkUI（状态管理 V1）、Canvas 2D |
 | 工程模型 | Stage 模型，单 `entry` HAP |
 | 构建产物 | `entry/build/default/outputs/default/entry-default-unsigned.hap`（未配置签名） |
+| 当前模拟器 | Huawei_Phone，x86_64，1260 × 2720，API 17，hdc `127.0.0.1:5555` |
+| 设备实测系统 | `param get const.ohos.fullname`：OpenHarmony-5.0.5.165；HVD 配置 guest 标记 HarmonyOS 5.0.1.120(SP3) |
+| 设备测试 | Hypium 1.0.18，独立 `entry_test` 模块，构建 target `entry@ohosTest` |
 
 ## 运行方式
 
@@ -49,6 +52,8 @@
 3. 连接 HarmonyOS 真机 / 启动模拟器，选择 `entry` 模块运行。
 
 工程没有预置签名配置；真机安装前需在 DevEco Studio 中配置自动签名。
+
+本机模拟器已验证可正常安装未签名主 HAP。此结果不表示该 HAP 已获得真机安装签名，也不修改设备的安全设置。
 
 ### 命令行（通过 DevEco MCP）
 
@@ -69,14 +74,19 @@ node tools/deveco-mcp.mjs check entry/src/main/ets/pages/Index.ets
 ## 测试与验证
 
 ```powershell
+# M-07 统一入口：文档、领域/契约、宿主工具测试与 SDK 构建，输出原始日志和报告。
+node tools/verify.mjs --output artifacts/verification/latest
+
 # 领域逻辑测试（Node + DevEco 自带 TypeScript 编译器）
 node tests/run-domain-tests.mjs
+node tests/delivery-tools.test.mjs
 
 # 构建（通过 DevEco MCP）
 node tools/deveco-mcp.mjs build
 
 # 文档校验
 pwsh -NoProfile -File ./tests/Validate-Requirements.ps1
+pwsh -NoProfile -File ./tests/Validate-TechnicalDocs.ps1
 pwsh -NoProfile -File ./tests/Validate-DesignDocs.ps1
 
 # 重新渲染设计预览（需要 Edge / Chrome）
@@ -88,7 +98,31 @@ pwsh -NoProfile -File ./design/render-preview.ps1
 - 业务与渲染契约测试：**138 项通过，0 失败**（原有领域 27 项、共享模型 15 项、编辑器与 Store 18 项、画布 12 项、跨模块集成 9 项、几何与冲突 12 项、持久化恢复 18 项、页面控制器 22 项、组件契约 5 项）。新增覆盖提交点前后中断恢复、备份回滚、UTF-8 短写与 flush、操作串行化、同名方案、重复保存、三种离开分支和迟到回调隔离。
 - 构建：`assembleHap` **BUILD SUCCESSFUL**，产物为未签名 HAP。
 - 设计预览：`design/preview.png` 已由 `design/preview.html` 渲染生成。
-- 尚未执行：真机 / 模拟器 UI 自动化、进程重启恢复、30 物件性能实测——这些需要可用设备，未在本环境完成，不能视为已通过。
+- M-07：已加入设备 Hypium / UITest 测试、真实沙箱测试、三阶段重启协调器与 JSON / Markdown 验证报告；运行结果、截图和录屏状态按[验收报告](docs/验收报告.md)记录。最终应用截图与闭环录像检视后再提供，测试代码存在不等于设备验收通过。
+
+设备测试 HAP 构建并安装后，可运行：
+
+```powershell
+# 同步并构建测试 HAP，产物目录 entry/build/default/outputs/ohosTest/。
+node tools/deveco-mcp.mjs sync
+node tools/deveco-mcp.mjs build --module entry@ohosTest
+
+$hdcPath = 'C:\Program Files\Huawei\DevEco Studio\sdk\default\openharmony\toolchains\hdc.exe'
+& $hdcPath -t 127.0.0.1:5555 shell aa test -b com.desk.spacestudio -m entry_test -s unittest /ets/testrunner/OpenHarmonyTestRunner -s timeout 180000
+
+# 常规设备测试与原始报告，TC-011 另由下面的分阶段脚本执行。
+node tools/device-tests.mjs --device 127.0.0.1:5555 --run --output artifacts/acceptance/m07-device/ordinary
+
+# 默认只生成执行计划；--run 才运行 A → 强停/启动 → B → 强停/启动 → C。
+node tools/restart-recovery.mjs --device 127.0.0.1:5555 --dry-run
+node tools/restart-recovery.mjs --device 127.0.0.1:5555 --run --output artifacts/acceptance/m07-device/restart
+
+# 合并同设备真实证据，再严格检查；缺项、跳过均不会被记为通过。
+node tools/merge-device-evidence.mjs --ordinary artifacts/acceptance/m07-device/ordinary/evidence.json --restart artifacts/acceptance/m07-device/restart/device-evidence.json --output artifacts/acceptance/m07-device/combined.json
+node tools/verify.mjs --device-evidence artifacts/acceptance/m07-device/combined.json --strict --output artifacts/acceptance/m07-final
+```
+
+恢复脚本不安装、不卸载、不清理应用数据；阶段 B/C 不能用会卸载应用的构建测试快捷任务替代。宿主验证成功但缺少设备证据时报告仍为 INCOMPLETE；`--strict` 返回 2，检查失败返回 1。
 
 ## 目录
 
@@ -108,23 +142,31 @@ entry/src/main/ets/
   model/ catalog/ repository/     共享模型、目录、方案编解码与仓储
   platform/                       文件存储、时钟、ID 与单次帧调度
   theme/                          颜色、字号、间距、圆角、动效 token
+entry/src/ohosTest/               Hypium runner、核心、真实沙箱、UI、恢复与性能测试
 design/                           静态设计预览与渲染脚本
 docs/                             需求、技术设计、前端设计文档
-tests/                            领域测试与文档校验
+docs/验收报告.md                  环境、TC/AC/NFR 结果和证据索引
+tests/                            领域/契约、交付工具测试与文档校验
 tools/deveco-mcp.mjs              DevEco MCP 客户端
+tools/verify.mjs                  集成检查与 JSON / Markdown 报告
+tools/device-tests.mjs            常规设备用例、结果判定和性能日志收集
+tools/restart-recovery.mjs        宿主三阶段真实进程恢复协调
+tools/merge-device-evidence.mjs   验证同设备、证据与阶段后合并验收结果
+artifacts/                       每次验证的原始日志、报告和设备证据
 ```
 
 ## 已知限制
 
-- 当前环境无可用真机 / 模拟器（`hdc list targets` 为空），未生成应用运行截图，也未执行自动化 UI 测试；设计预览为静态 HTML，不代替运行截图。
-- HAP 未签名，未做安装验证。
-- 方案持久化与进程重启恢复的代码已实现，但只能在设备上完成最终验收。
+- 当前模拟器已启动并安装主 HAP，真机仍未验收。每项设备测试以报告与原始日志为准，静态设计预览不代替运行截图或真实录屏。
+- HAP 未配置真机签名；模拟器上的未签名安装成功不代表真机可直接安装。
+- 进程恢复必须有完整 A/B/C 与两次宿主强停证据，不能用返回首页或重建内存对象代替。
 - 文件适配器采用单应用进程、单仓储写入者下的同步新文件检查与串行操作；不承诺多个进程同时写入的原子排他创建，也不承诺整机断电的硬件持久性。
-- 团队人数、姓名、GitHub 账号与验收设备沿用需求文档中的空位，未代填。
+- 团队人数、姓名、GitHub 账号和成员实际贡献仍由团队自行补齐，未代填。
 
 ## 文档
 
 - [软件需求说明书](docs/软件需求说明书.md)
 - [模块技术设计](docs/技术设计/README.md)
 - [前端设计说明](docs/前端设计/README.md)
+- [验收报告](docs/验收报告.md)
 - [开发与交付约定](agent.md)

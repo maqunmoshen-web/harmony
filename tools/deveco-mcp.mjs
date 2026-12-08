@@ -10,7 +10,7 @@
  *   node tools/deveco-mcp.mjs list
  *   node tools/deveco-mcp.mjs sync   [--project <dir>]
  *   node tools/deveco-mcp.mjs check  <file...>
- *   node tools/deveco-mcp.mjs build  [--clean] [--log <path>]
+ *   node tools/deveco-mcp.mjs build  [--module entry@default|entry@ohosTest] [--clean] [--log <path>]
  *   node tools/deveco-mcp.mjs call   <toolName> [jsonArgs]
  */
 import { spawn } from 'node:child_process';
@@ -29,6 +29,20 @@ const toolGroupEnv = process.env.ADDITIONAL_TOOL_GROUPS;
 function argValue(flag, fallback) {
   const index = process.argv.indexOf(flag);
   return index >= 0 ? process.argv[index + 1] : fallback;
+}
+
+export function buildProjectArgs(argv) {
+  const option = (flag, fallback) => {
+    const index = argv.indexOf(flag);
+    if (index < 0) return fallback;
+    if (!argv[index + 1] || argv[index + 1].startsWith('--')) throw new Error(`Missing value: ${flag}`);
+    return argv[index + 1];
+  };
+  const module = option('--module', 'entry@default');
+  if (!/^[A-Za-z0-9_-]+(?:@[A-Za-z0-9_-]+)?$/.test(module)) throw new Error('Invalid --module');
+  const logPath = option('--log');
+  return { module, build_mode: option('--mode', 'debug'), clean: argv.includes('--clean'),
+    ...(logPath ? { log_path: logPath } : {}) };
 }
 
 const projectRoot = path.resolve(argValue('--project', process.env.PROJECT_PATH || process.cwd()));
@@ -229,15 +243,9 @@ async function main() {
     }
 
     if (command === 'build') {
-      const logPath = argValue('--log');
       const result = await client.callTool(
         'build_project',
-        {
-          module: 'entry@default',
-          build_mode: argValue('--mode', 'debug'),
-          clean: argv.includes('--clean'),
-          ...(logPath ? { log_path: logPath } : {}),
-        },
+        buildProjectArgs(argv),
         900000,
       );
       printResult(result);
@@ -263,4 +271,4 @@ async function main() {
   }
 }
 
-main();
+if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) main();

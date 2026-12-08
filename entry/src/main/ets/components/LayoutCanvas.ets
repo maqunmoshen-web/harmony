@@ -4,6 +4,7 @@ import { Viewport } from '../domain/Geometry';
 import { SceneRenderer } from '../render/SceneRenderer';
 import { InputAdapter } from '../render/InputAdapter';
 import { FrameScheduler } from '../platform/FrameScheduler';
+import { PerformanceProbe } from '../platform/PerformanceProbe';
 import { AppColors } from '../theme/Tokens';
 
 @Component
@@ -35,6 +36,7 @@ export struct LayoutCanvas {
   private inputTemplateId: string = '';
   private rippleStartTimer: number = -1;
   private rippleEndTimer: number = -1;
+  private measuredInputStart: number = -1;
 
   aboutToAppear(): void {
     this.mounted = true;
@@ -75,6 +77,7 @@ export struct LayoutCanvas {
   }
 
   private cancelInput(): void {
+    this.measuredInputStart = -1;
     if (this.input.cancel()) {
       this.onItemDragCancel();
     }
@@ -106,8 +109,12 @@ export struct LayoutCanvas {
       return;
     }
     const viewport = Viewport.fit(template, this.canvasWidth, this.canvasHeight, 20);
+    const drawStart = PerformanceProbe.start();
     SceneRenderer.draw(this.context, this.view.plan, template, viewport,
       this.view.selectedItemId, this.view.conflicts, false);
+    PerformanceProbe.record(this.view.plan.id, this.view.plan.items.length, this.view.revision,
+      drawStart, this.measuredInputStart);
+    this.measuredInputStart = -1;
   }
 
   private onViewChanged(): void {
@@ -127,6 +134,9 @@ export struct LayoutCanvas {
     if (delta === undefined) {
       this.cancelInput();
       return false;
+    }
+    if (this.measuredInputStart < 0) {
+      this.measuredInputStart = PerformanceProbe.start();
     }
     this.onItemDragUpdate(delta.x, delta.y);
     return true;

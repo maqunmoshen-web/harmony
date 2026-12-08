@@ -1,0 +1,513 @@
+{
+  "schemaVersion": 1,
+  "runTag": "m07-device-mwa20v5t",
+  "startedAt": "2026-11-10T02:11:46.241Z",
+  "device": {
+    "id": "127.0.0.1:5555",
+    "model": "emulator",
+    "system": "OpenHarmony-5.0.5.165"
+  },
+  "project": {
+    "bundleName": "com.desk.spacestudio",
+    "ability": "EntryAbility",
+    "module": "entry",
+    "versionName": "1.0.0",
+    "versionCode": 1000000,
+    "products": [
+      {
+        "name": "default",
+        "targetSdkVersion": "5.0.5(17)",
+        "compatibleSdkVersion": "5.0.5(17)"
+      }
+    ]
+  },
+  "testModule": "entry_test",
+  "expected": [
+    {
+      "suite": "SpaceStudioCore",
+      "method": "TC001_instances_selection_and_move_are_isolated",
+      "requirement": "TC-001",
+      "source": "entry/src/ohosTest/ets/test/Core.test.ets"
+    },
+    {
+      "suite": "SpaceStudioCore",
+      "method": "TC002_scale_limits_invalid_values_and_four_rotations",
+      "requirement": "TC-002",
+      "source": "entry/src/ohosTest/ets/test/Core.test.ets"
+    },
+    {
+      "suite": "SpaceStudioCore",
+      "method": "TC003_five_edit_types_undo_redo_and_branch",
+      "requirement": "TC-003",
+      "source": "entry/src/ohosTest/ets/test/Core.test.ets"
+    },
+    {
+      "suite": "SpaceStudioCore",
+      "method": "TC003_history_capacity_and_one_drag_transaction",
+      "requirement": "TC-003",
+      "source": "entry/src/ohosTest/ets/test/Core.test.ets"
+    },
+    {
+      "suite": "SpaceStudioCore",
+      "method": "TC004_footprint_tolerance_threshold_and_unique_pairs",
+      "requirement": "TC-004",
+      "source": "entry/src/ohosTest/ets/test/Core.test.ets"
+    },
+    {
+      "suite": "SpaceStudioCore",
+      "method": "TC005_two_templates_six_types_and_independent_catalogs",
+      "requirement": "TC-005",
+      "source": "entry/src/ohosTest/ets/test/Core.test.ets"
+    },
+    {
+      "suite": "SpaceStudioCore",
+      "method": "TC010_unicode_names_and_saved_snapshot",
+      "requirement": "TC-010",
+      "source": "entry/src/ohosTest/ets/test/Core.test.ets"
+    },
+    {
+      "suite": "SpaceStudioRepository",
+      "method": "TC006_real_sandbox_three_same_name_roundtrips_and_updates",
+      "requirement": "TC-006",
+      "source": "entry/src/ohosTest/ets/test/Repository.test.ets"
+    },
+    {
+      "suite": "SpaceStudioRepository",
+      "method": "TC007_real_sandbox_recovers_backup_and_preserves_corrupt_main",
+      "requirement": "TC-007",
+      "source": "entry/src/ohosTest/ets/test/Repository.test.ets"
+    },
+    {
+      "suite": "SpaceStudioRepository",
+      "method": "TC007_failed_commit_rolls_back_and_queue_accepts_retry",
+      "requirement": "TC-007",
+      "source": "entry/src/ohosTest/ets/test/Repository.test.ets"
+    },
+    {
+      "suite": "SpaceStudioRepository",
+      "method": "TC008_real_sandbox_isolates_corruption_and_protects_future_versions",
+      "requirement": "TC-008",
+      "source": "entry/src/ohosTest/ets/test/Repository.test.ets"
+    },
+    {
+      "suite": "SpaceStudioFlow",
+      "method": "TC009_real_page_drag_transform_delete_history_save",
+      "requirement": "TC-009",
+      "source": "entry/src/ohosTest/ets/test/Flow.test.ets"
+    },
+    {
+      "suite": "SpaceStudioFlow",
+      "method": "TC010_real_name_input_rejects_blank_and_31_codepoints",
+      "requirement": "TC-010",
+      "source": "entry/src/ohosTest/ets/test/Flow.test.ets"
+    },
+    {
+      "suite": "SpaceStudioFlow",
+      "method": "TC012_real_leave_continue_discard_and_save",
+      "requirement": "TC-012",
+      "source": "entry/src/ohosTest/ets/test/Flow.test.ets"
+    },
+    {
+      "suite": "SpaceStudioFlow",
+      "method": "TC012_injected_save_failure_preserves_session_on_device",
+      "requirement": "TC-012",
+      "source": "entry/src/ohosTest/ets/test/Flow.test.ets"
+    },
+    {
+      "suite": "SpaceStudioPerformance",
+      "method": "NFR003_30_items_domain_drag_and_conflict_timings",
+      "requirement": "NFR-003",
+      "source": "entry/src/ohosTest/ets/test/Performance.test.ets"
+    },
+    {
+      "suite": "SpaceStudioPerformance",
+      "method": "NFR003_real_30_item_canvas_and_pan_submission_timings",
+      "requirement": "NFR-003",
+      "source": "entry/src/ohosTest/ets/test/Performance.test.ets"
+    }
+  ],
+  "command": [
+    "C:\\Program Files\\Huawei\\DevEco Studio\\sdk\\default\\openharmony\\toolchains\\hdc.exe",
+    "-t",
+    "127.0.0.1:5555",
+    "shell",
+    "aa",
+    "test",
+    "-b",
+    "com.desk.spacestudio",
+    "-m",
+    "entry_test",
+    "-s",
+    "unittest",
+    "/ets/testrunner/OpenHarmonyTestRunner",
+    "-s",
+    "runTag",
+    "m07-device-mwa20v5t",
+    "-s",
+    "timeout",
+    "300000"
+  ],
+  "status": "FAILED",
+  "preparation": "Build and install main/test HAPs first; this runner never installs, uninstalls or clears data.",
+  "evaluation": {
+    "status": "FAILED",
+    "finished": true,
+    "expectedCount": 17,
+    "reportedCount": 17,
+    "passed": 13,
+    "failed": 4,
+    "notRun": 0,
+    "methods": [
+      {
+        "suite": "SpaceStudioCore",
+        "method": "TC001_instances_selection_and_move_are_isolated",
+        "requirement": "TC-001",
+        "source": "entry/src/ohosTest/ets/test/Core.test.ets",
+        "status": "PASSED"
+      },
+      {
+        "suite": "SpaceStudioCore",
+        "method": "TC002_scale_limits_invalid_values_and_four_rotations",
+        "requirement": "TC-002",
+        "source": "entry/src/ohosTest/ets/test/Core.test.ets",
+        "status": "PASSED"
+      },
+      {
+        "suite": "SpaceStudioCore",
+        "method": "TC003_five_edit_types_undo_redo_and_branch",
+        "requirement": "TC-003",
+        "source": "entry/src/ohosTest/ets/test/Core.test.ets",
+        "status": "PASSED"
+      },
+      {
+        "suite": "SpaceStudioCore",
+        "method": "TC003_history_capacity_and_one_drag_transaction",
+        "requirement": "TC-003",
+        "source": "entry/src/ohosTest/ets/test/Core.test.ets",
+        "status": "PASSED"
+      },
+      {
+        "suite": "SpaceStudioCore",
+        "method": "TC004_footprint_tolerance_threshold_and_unique_pairs",
+        "requirement": "TC-004",
+        "source": "entry/src/ohosTest/ets/test/Core.test.ets",
+        "status": "PASSED"
+      },
+      {
+        "suite": "SpaceStudioCore",
+        "method": "TC005_two_templates_six_types_and_independent_catalogs",
+        "requirement": "TC-005",
+        "source": "entry/src/ohosTest/ets/test/Core.test.ets",
+        "status": "PASSED"
+      },
+      {
+        "suite": "SpaceStudioCore",
+        "method": "TC010_unicode_names_and_saved_snapshot",
+        "requirement": "TC-010",
+        "source": "entry/src/ohosTest/ets/test/Core.test.ets",
+        "status": "PASSED"
+      },
+      {
+        "suite": "SpaceStudioRepository",
+        "method": "TC006_real_sandbox_three_same_name_roundtrips_and_updates",
+        "requirement": "TC-006",
+        "source": "entry/src/ohosTest/ets/test/Repository.test.ets",
+        "status": "PASSED"
+      },
+      {
+        "suite": "SpaceStudioRepository",
+        "method": "TC007_real_sandbox_recovers_backup_and_preserves_corrupt_main",
+        "requirement": "TC-007",
+        "source": "entry/src/ohosTest/ets/test/Repository.test.ets",
+        "status": "PASSED"
+      },
+      {
+        "suite": "SpaceStudioRepository",
+        "method": "TC007_failed_commit_rolls_back_and_queue_accepts_retry",
+        "requirement": "TC-007",
+        "source": "entry/src/ohosTest/ets/test/Repository.test.ets",
+        "status": "PASSED"
+      },
+      {
+        "suite": "SpaceStudioRepository",
+        "method": "TC008_real_sandbox_isolates_corruption_and_protects_future_versions",
+        "requirement": "TC-008",
+        "source": "entry/src/ohosTest/ets/test/Repository.test.ets",
+        "status": "PASSED"
+      },
+      {
+        "suite": "SpaceStudioFlow",
+        "method": "TC009_real_page_drag_transform_delete_history_save",
+        "requirement": "TC-009",
+        "source": "entry/src/ohosTest/ets/test/Flow.test.ets",
+        "status": "FAILED"
+      },
+      {
+        "suite": "SpaceStudioFlow",
+        "method": "TC010_real_name_input_rejects_blank_and_31_codepoints",
+        "requirement": "TC-010",
+        "source": "entry/src/ohosTest/ets/test/Flow.test.ets",
+        "status": "FAILED"
+      },
+      {
+        "suite": "SpaceStudioFlow",
+        "method": "TC012_real_leave_continue_discard_and_save",
+        "requirement": "TC-012",
+        "source": "entry/src/ohosTest/ets/test/Flow.test.ets",
+        "status": "FAILED"
+      },
+      {
+        "suite": "SpaceStudioFlow",
+        "method": "TC012_injected_save_failure_preserves_session_on_device",
+        "requirement": "TC-012",
+        "source": "entry/src/ohosTest/ets/test/Flow.test.ets",
+        "status": "PASSED"
+      },
+      {
+        "suite": "SpaceStudioPerformance",
+        "method": "NFR003_30_items_domain_drag_and_conflict_timings",
+        "requirement": "NFR-003",
+        "source": "entry/src/ohosTest/ets/test/Performance.test.ets",
+        "status": "PASSED"
+      },
+      {
+        "suite": "SpaceStudioPerformance",
+        "method": "NFR003_real_30_item_canvas_and_pan_submission_timings",
+        "requirement": "NFR-003",
+        "source": "entry/src/ohosTest/ets/test/Performance.test.ets",
+        "status": "FAILED"
+      }
+    ],
+    "unexpected": []
+  },
+  "performance": [],
+  "finishedAt": "2026-11-10T02:11:52.838Z",
+  "evidence": [
+    "artifacts/acceptance/m07-device/ordinary/hypium.log",
+    "artifacts/acceptance/m07-device/ordinary/hilog.log"
+  ],
+  "cases": [
+    {
+      "id": "TC-001",
+      "status": "NOT_RUN",
+      "methods": [
+        {
+          "suite": "SpaceStudioCore",
+          "method": "TC001_instances_selection_and_move_are_isolated",
+          "requirement": "TC-001",
+          "source": "entry/src/ohosTest/ets/test/Core.test.ets",
+          "status": "PASSED"
+        }
+      ],
+      "evidence": [
+        "artifacts/acceptance/m07-device/ordinary/hypium.log",
+        "artifacts/acceptance/m07-device/ordinary/hilog.log"
+      ]
+    },
+    {
+      "id": "TC-002",
+      "status": "NOT_RUN",
+      "methods": [
+        {
+          "suite": "SpaceStudioCore",
+          "method": "TC002_scale_limits_invalid_values_and_four_rotations",
+          "requirement": "TC-002",
+          "source": "entry/src/ohosTest/ets/test/Core.test.ets",
+          "status": "PASSED"
+        }
+      ],
+      "evidence": [
+        "artifacts/acceptance/m07-device/ordinary/hypium.log",
+        "artifacts/acceptance/m07-device/ordinary/hilog.log"
+      ]
+    },
+    {
+      "id": "TC-003",
+      "status": "NOT_RUN",
+      "methods": [
+        {
+          "suite": "SpaceStudioCore",
+          "method": "TC003_five_edit_types_undo_redo_and_branch",
+          "requirement": "TC-003",
+          "source": "entry/src/ohosTest/ets/test/Core.test.ets",
+          "status": "PASSED"
+        },
+        {
+          "suite": "SpaceStudioCore",
+          "method": "TC003_history_capacity_and_one_drag_transaction",
+          "requirement": "TC-003",
+          "source": "entry/src/ohosTest/ets/test/Core.test.ets",
+          "status": "PASSED"
+        }
+      ],
+      "evidence": [
+        "artifacts/acceptance/m07-device/ordinary/hypium.log",
+        "artifacts/acceptance/m07-device/ordinary/hilog.log"
+      ]
+    },
+    {
+      "id": "TC-004",
+      "status": "NOT_RUN",
+      "methods": [
+        {
+          "suite": "SpaceStudioCore",
+          "method": "TC004_footprint_tolerance_threshold_and_unique_pairs",
+          "requirement": "TC-004",
+          "source": "entry/src/ohosTest/ets/test/Core.test.ets",
+          "status": "PASSED"
+        }
+      ],
+      "evidence": [
+        "artifacts/acceptance/m07-device/ordinary/hypium.log",
+        "artifacts/acceptance/m07-device/ordinary/hilog.log"
+      ]
+    },
+    {
+      "id": "TC-005",
+      "status": "NOT_RUN",
+      "methods": [
+        {
+          "suite": "SpaceStudioCore",
+          "method": "TC005_two_templates_six_types_and_independent_catalogs",
+          "requirement": "TC-005",
+          "source": "entry/src/ohosTest/ets/test/Core.test.ets",
+          "status": "PASSED"
+        }
+      ],
+      "evidence": [
+        "artifacts/acceptance/m07-device/ordinary/hypium.log",
+        "artifacts/acceptance/m07-device/ordinary/hilog.log"
+      ]
+    },
+    {
+      "id": "TC-006",
+      "status": "NOT_RUN",
+      "methods": [
+        {
+          "suite": "SpaceStudioRepository",
+          "method": "TC006_real_sandbox_three_same_name_roundtrips_and_updates",
+          "requirement": "TC-006",
+          "source": "entry/src/ohosTest/ets/test/Repository.test.ets",
+          "status": "PASSED"
+        }
+      ],
+      "evidence": [
+        "artifacts/acceptance/m07-device/ordinary/hypium.log",
+        "artifacts/acceptance/m07-device/ordinary/hilog.log"
+      ]
+    },
+    {
+      "id": "TC-007",
+      "status": "NOT_RUN",
+      "methods": [
+        {
+          "suite": "SpaceStudioRepository",
+          "method": "TC007_real_sandbox_recovers_backup_and_preserves_corrupt_main",
+          "requirement": "TC-007",
+          "source": "entry/src/ohosTest/ets/test/Repository.test.ets",
+          "status": "PASSED"
+        },
+        {
+          "suite": "SpaceStudioRepository",
+          "method": "TC007_failed_commit_rolls_back_and_queue_accepts_retry",
+          "requirement": "TC-007",
+          "source": "entry/src/ohosTest/ets/test/Repository.test.ets",
+          "status": "PASSED"
+        }
+      ],
+      "evidence": [
+        "artifacts/acceptance/m07-device/ordinary/hypium.log",
+        "artifacts/acceptance/m07-device/ordinary/hilog.log"
+      ]
+    },
+    {
+      "id": "TC-008",
+      "status": "NOT_RUN",
+      "methods": [
+        {
+          "suite": "SpaceStudioRepository",
+          "method": "TC008_real_sandbox_isolates_corruption_and_protects_future_versions",
+          "requirement": "TC-008",
+          "source": "entry/src/ohosTest/ets/test/Repository.test.ets",
+          "status": "PASSED"
+        }
+      ],
+      "evidence": [
+        "artifacts/acceptance/m07-device/ordinary/hypium.log",
+        "artifacts/acceptance/m07-device/ordinary/hilog.log"
+      ]
+    },
+    {
+      "id": "TC-009",
+      "status": "FAILED",
+      "methods": [
+        {
+          "suite": "SpaceStudioFlow",
+          "method": "TC009_real_page_drag_transform_delete_history_save",
+          "requirement": "TC-009",
+          "source": "entry/src/ohosTest/ets/test/Flow.test.ets",
+          "status": "FAILED"
+        }
+      ],
+      "evidence": [
+        "artifacts/acceptance/m07-device/ordinary/hypium.log",
+        "artifacts/acceptance/m07-device/ordinary/hilog.log"
+      ]
+    },
+    {
+      "id": "TC-010",
+      "status": "FAILED",
+      "methods": [
+        {
+          "suite": "SpaceStudioCore",
+          "method": "TC010_unicode_names_and_saved_snapshot",
+          "requirement": "TC-010",
+          "source": "entry/src/ohosTest/ets/test/Core.test.ets",
+          "status": "PASSED"
+        },
+        {
+          "suite": "SpaceStudioFlow",
+          "method": "TC010_real_name_input_rejects_blank_and_31_codepoints",
+          "requirement": "TC-010",
+          "source": "entry/src/ohosTest/ets/test/Flow.test.ets",
+          "status": "FAILED"
+        }
+      ],
+      "evidence": [
+        "artifacts/acceptance/m07-device/ordinary/hypium.log",
+        "artifacts/acceptance/m07-device/ordinary/hilog.log"
+      ]
+    },
+    {
+      "id": "TC-011",
+      "status": "NOT_RUN",
+      "methods": [],
+      "evidence": []
+    },
+    {
+      "id": "TC-012",
+      "status": "FAILED",
+      "methods": [
+        {
+          "suite": "SpaceStudioFlow",
+          "method": "TC012_real_leave_continue_discard_and_save",
+          "requirement": "TC-012",
+          "source": "entry/src/ohosTest/ets/test/Flow.test.ets",
+          "status": "FAILED"
+        },
+        {
+          "suite": "SpaceStudioFlow",
+          "method": "TC012_injected_save_failure_preserves_session_on_device",
+          "requirement": "TC-012",
+          "source": "entry/src/ohosTest/ets/test/Flow.test.ets",
+          "status": "PASSED"
+        }
+      ],
+      "evidence": [
+        "artifacts/acceptance/m07-device/ordinary/hypium.log",
+        "artifacts/acceptance/m07-device/ordinary/hilog.log"
+      ]
+    }
+  ],
+  "performanceScope": "Use each metric.scope/timer; domain or Canvas draw timings alone do not establish display latency."
+}

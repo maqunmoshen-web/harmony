@@ -1,0 +1,38 @@
+
+OHOS_REPORT_SUM: 1
+OHOS_REPORT_STATUS: class=SpaceStudioFlow
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioFlow
+OHOS_REPORT_STATUS: current=1
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=1
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=TC010_real_name_input_rejects_blank_and_31_codepoints
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioFlow
+OHOS_REPORT_STATUS: current=1
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=1
+OHOS_REPORT_STATUS: stack=    at AssertException (oh_modules/.ohpm/@ohos+hypium@1.0.18/oh_modules/@ohos/hypium/src/main/service.js:23:9)
+    at anonymous (oh_modules/.ohpm/@ohos+hypium@1.0.18/oh_modules/@ohos/hypium/src/main/service.js:1084:45)
+    at savedByName (entry/src/ohosTest/ets/test/UiSupport.ets:140:3)
+OHOS_REPORT_STATUS: stream=Error in TC010_real_name_input_rejects_blank_and_31_codepoints, expect 0 equals 1
+OHOS_REPORT_STATUS: test=TC010_real_name_input_rejects_blank_and_31_codepoints
+OHOS_REPORT_STATUS_CODE: -2
+OHOS_REPORT_STATUS: consuming=52002
+
+
+OHOS_REPORT_STATUS: class=SpaceStudioFlow
+OHOS_REPORT_STATUS: suiteconsuming=52002
+
+
+OHOS_REPORT_RESULT: stream=Tests run: 1, Failure: 1, Error: 0, Pass: 0, Ignore: 0
+OHOS_REPORT_CODE: -1
+OHOS_REPORT_STATUS: taskconsuming=52002
+
+TestFinished-ResultCode: 0
+TestFinished-ResultMsg: your test finished!!!
+user test finished.

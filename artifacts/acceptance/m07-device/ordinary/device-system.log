@@ -1,0 +1,6 @@
+{"file":"C:\\Program Files\\Huawei\\DevEco Studio\\sdk\\default\\openharmony\\toolchains\\hdc.exe","args":["-t","127.0.0.1:5555","shell","param","get","const.ohos.fullname"],"startedAt":"2026-11-10T02:17:06.663Z","finishedAt":"2026-11-10T02:17:06.739Z","durationMs":76,"exitCode":0,"timedOut":false}
+
+STDOUT
+OpenHarmony-5.0.5.165 
+
+STDERR

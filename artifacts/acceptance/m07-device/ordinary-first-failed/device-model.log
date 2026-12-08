@@ -1,0 +1,6 @@
+{"file":"C:\\Program Files\\Huawei\\DevEco Studio\\sdk\\default\\openharmony\\toolchains\\hdc.exe","args":["-t","127.0.0.1:5555","shell","param","get","const.product.model"],"startedAt":"2026-11-10T02:11:46.243Z","finishedAt":"2026-11-10T02:11:46.330Z","durationMs":86,"exitCode":0,"timedOut":false}
+
+STDOUT
+emulator 
+
+STDERR
