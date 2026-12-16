@@ -44,6 +44,7 @@ const modules = [
   'catalog/ItemCatalog.ets',
   'domain/Geometry.ets',
   'domain/LayoutValidator.ets',
+  'domain/LayoutAdvisor.ets',
   'domain/HistoryManager.ets',
   'domain/EditorEngine.ets',
   'state/EditorStore.ets',
@@ -58,6 +59,7 @@ const modules = [
   'render/InputAdapter.ets',
   'repository/PlanStore.ets',
   'repository/PlanCodec.ets',
+  'repository/PlanExporter.ets',
   'repository/PlanRepository.ets',
 ];
 
@@ -91,6 +93,8 @@ await import(pathToFileURL(path.join(here, 'editor.test.mjs')).href);
 await import(pathToFileURL(path.join(here, 'canvas.test.mjs')).href);
 await import(pathToFileURL(path.join(here, 'integration.test.mjs')).href);
 await import(pathToFileURL(path.join(here, 'geometry.test.mjs')).href);
+await import(pathToFileURL(path.join(here, 'layout-advisor.test.mjs')).href);
+await import(pathToFileURL(path.join(here, 'plan-export.test.mjs')).href);
 await import(pathToFileURL(path.join(here, 'persistence.test.mjs')).href);
 await import(pathToFileURL(path.join(here, 'app-controller.test.mjs')).href);
 await import(pathToFileURL(path.join(here, 'page-contract.test.mjs')).href);
